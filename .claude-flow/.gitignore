@@ -13,3 +13,5 @@ protector-mod/alerts.jsonl
 protector-mod/baseline.json
 protector-mod/ring.json
 protector-mod/status.json
+policy/state.json
+policy/ledger-anchors.json
