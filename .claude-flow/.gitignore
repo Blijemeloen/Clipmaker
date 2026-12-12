@@ -6,3 +6,10 @@ neural/
 console/
 *.log
 *.tmp
+
+# Ruflo plugin runtime state (changes every session)
+mods/session.json
+protector-mod/alerts.jsonl
+protector-mod/baseline.json
+protector-mod/ring.json
+protector-mod/status.json
