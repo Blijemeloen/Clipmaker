@@ -1,0 +1,8 @@
+{
+  "initialized": "2026-12-12T06:48:07.523Z",
+  "status": "PENDING",
+  "cvesFixed": 0,
+  "totalCves": 0,
+  "lastScan": null,
+  "_note": "Run: npx @claude-flow/cli@3.87.0 security scan"
+}
