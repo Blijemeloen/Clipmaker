@@ -102,11 +102,9 @@ def run(args: argparse.Namespace) -> int:
     for i, m in enumerate(moments, 1):
         name = f"clip_{i:02d}"
         words = subtitles.words_in_range(segments, m.start, m.end)
-        captions = subtitles.build_captions(words, m.start)
-        if args.hoofdletters:
-            captions = [(a, b, t.upper()) for a, b, t in captions]
+        captions = subtitles.build_captions(words, m.start, clip_end=m.end)
         ass_path = workdir / f"{name}.ass"
-        subtitles.write_ass(captions, ass_path)
+        subtitles.write_ass(captions, ass_path, uppercase=args.hoofdletters)
 
         center = None
         if args.modus == "crop":
