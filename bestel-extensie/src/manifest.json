@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Bestelblaadje Scanner",
+  "version": "0.1.0",
+  "description": "Lees een foto van een bestelblaadje uit en vul de bestelling automatisch in op de website.",
+  "action": { "default_title": "Bestelblaadje Scanner" },
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "options_page": "options.html",
+  "permissions": ["storage", "sidePanel", "scripting", "tabs"],
+  "host_permissions": ["https://api.anthropic.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"]
+}

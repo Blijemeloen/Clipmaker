@@ -1,0 +1,22 @@
+{
+  "name": "bestel-extensie",
+  "version": "1.0.0",
+  "description": "Browser-extensie die bestelblaadjes uitleest en de bestelling op de website invult",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "zip": "npm run build && cd dist && zip -qr ../bestelblaadje-scanner.zip ."
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

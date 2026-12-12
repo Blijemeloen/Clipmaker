@@ -1,0 +1,198 @@
+import { loadSettings } from "./lib/fields.js";
+import { extractOrder } from "./lib/extract.js";
+import { fillPage } from "./lib/fill.js";
+import { prepareImage } from "./lib/image.js";
+
+const $ = (id) => document.getElementById(id);
+let settings = { apiKey: "", fields: [] };
+let images = [];
+let currentTab = null;
+
+function showStatus(kind, text) {
+  const el = $("status");
+  el.className = `melding ${kind}`;
+  el.textContent = text;
+}
+function hideStatus() {
+  $("status").className = "melding verborgen";
+}
+
+async function refreshSettings() {
+  settings = await loadSettings();
+  $("geenSleutel").classList.toggle("verborgen", Boolean(settings.apiKey));
+}
+
+// Houd het actieve tabblad bij, zodat de toestemming bij "Invullen" direct
+// (binnen de klik) gevraagd kan worden.
+async function refreshTab() {
+  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  currentTab = tab || null;
+}
+chrome.tabs.onActivated.addListener(refreshTab);
+chrome.tabs.onUpdated.addListener((_id, info) => info.url || info.status === "complete" ? refreshTab() : null);
+chrome.windows.onFocusChanged.addListener(refreshTab);
+
+function renderPhotos() {
+  const box = $("fotos");
+  box.replaceChildren(
+    ...images.map((img) => {
+      const el = document.createElement("img");
+      el.src = img.previewUrl;
+      el.alt = "Foto van het blaadje";
+      return el;
+    }),
+  );
+  $("uitlezen").disabled = images.length === 0;
+}
+
+async function addFiles(fileList) {
+  const files = [...fileList].filter((f) => f.type.startsWith("image/") || /\.(heic|heif)$/i.test(f.name));
+  if (!files.length) return;
+  hideStatus();
+  try {
+    for (const f of files) images.push(await prepareImage(f));
+  } catch (err) {
+    showStatus("fout", err.message);
+  }
+  renderPhotos();
+}
+
+function renderFields(values) {
+  const box = $("velden");
+  box.replaceChildren(
+    ...settings.fields.map((f) => {
+      const wrap = document.createElement("div");
+      wrap.className = "veld";
+      const label = document.createElement("label");
+      label.textContent = f.label;
+      label.htmlFor = `veld_${f.key}`;
+      const input = document.createElement(f.multiline ? "textarea" : "input");
+      input.id = `veld_${f.key}`;
+      input.dataset.key = f.key;
+      input.value = values[f.key] || "";
+      if (f.multiline) input.rows = Math.max(3, input.value.split("\n").length + 1);
+      if (input.value.includes("[?]")) input.style.borderColor = "#d97706";
+      const copy = document.createElement("button");
+      copy.textContent = "📋";
+      copy.title = "Kopiëren";
+      copy.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(input.value);
+        copy.textContent = "✓";
+        setTimeout(() => (copy.textContent = "📋"), 1200);
+      });
+      const row = document.createElement("div");
+      row.className = "rij";
+      row.append(input, copy);
+      wrap.append(label, row);
+      return wrap;
+    }),
+  );
+  $("formulier").classList.remove("verborgen");
+}
+
+function currentValues() {
+  const values = {};
+  for (const el of $("velden").querySelectorAll("[data-key]")) values[el.dataset.key] = el.value;
+  return values;
+}
+
+async function onExtract() {
+  await refreshSettings();
+  $("uitlezen").disabled = true;
+  showStatus("info", "Bezig met uitlezen… dit duurt meestal 10 tot 30 seconden.");
+  try {
+    const { values, notes } = await extractOrder({ apiKey: settings.apiKey, images, fields: settings.fields });
+    renderFields(values);
+    const hasDoubt = Object.values(values).some((v) => v.includes("[?]"));
+    let msg = "Klaar! Controleer de gegevens hieronder.";
+    if (hasDoubt) msg += "\nVelden met [?] waren moeilijk te lezen (oranje rand).";
+    if (notes) msg += `\nOpmerking: ${notes}`;
+    showStatus(hasDoubt || notes ? "info" : "goed", msg);
+  } catch (err) {
+    showStatus("fout", err.message);
+  } finally {
+    $("uitlezen").disabled = images.length === 0;
+  }
+}
+
+async function onFill() {
+  const tab = currentTab;
+  if (!tab?.id || !/^https?:/.test(tab.url || "")) {
+    showStatus("fout", "Open eerst de bestelpagina van de website in het actieve tabblad.");
+    return;
+  }
+  const unsure = settings.fields.filter((f) => (currentValues()[f.key] || "").includes("[?]"));
+  if (unsure.length) {
+    showStatus("fout", `Controleer eerst de velden met [?] en haal het [?] weg:\n${unsure.map((f) => `• ${f.label}`).join("\n")}`);
+    return;
+  }
+  const origin = `${new URL(tab.url).origin}/*`;
+  // Moet de eerste aanroep in de klik zijn, anders weigert Chrome de vraag.
+  const granted = await chrome.permissions.request({ origins: [origin] });
+  if (!granted) {
+    showStatus("fout", "Zonder toestemming voor deze website kan de extensie niets invullen.");
+    return;
+  }
+  const values = currentValues();
+  const items = settings.fields.map((f) => ({
+    label: f.label,
+    keywords: f.keywords,
+    selector: f.selector,
+    value: values[f.key] || "",
+  }));
+  try {
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items] });
+    const done = result.filter((r) => r.status === "ingevuld").length;
+    const missing = result.filter((r) => r.status === "niet gevonden" || r.status === "fout");
+    let msg = `${done} veld(en) ingevuld (groen omrand op de pagina).`;
+    if (missing.length) {
+      msg += "\nNiet gevonden, vul deze zelf in of kopieer ze met 📋:\n";
+      msg += missing.map((r) => `• ${r.label}${r.detail ? ` (${r.detail})` : ""}`).join("\n");
+    }
+    msg += "\nControleer alles en klik daarna zelf op versturen.";
+    showStatus(missing.length ? "info" : "goed", msg);
+  } catch (err) {
+    showStatus("fout", `Invullen lukte niet: ${err.message}`);
+  }
+}
+
+function reset() {
+  for (const img of images) URL.revokeObjectURL(img.previewUrl);
+  images = [];
+  renderPhotos();
+  $("formulier").classList.add("verborgen");
+  $("velden").replaceChildren();
+  $("bestand").value = "";
+  hideStatus();
+}
+
+const drop = $("drop");
+drop.addEventListener("click", () => $("bestand").click());
+$("bestand").addEventListener("change", (e) => addFiles(e.target.files));
+drop.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  drop.classList.add("over");
+});
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  addFiles(e.dataTransfer.files);
+});
+document.addEventListener("paste", (e) => {
+  if (e.target.closest?.("input, textarea")) return;
+  addFiles(e.clipboardData.files);
+});
+$("uitlezen").addEventListener("click", onExtract);
+$("invullen").addEventListener("click", onFill);
+$("opnieuw").addEventListener("click", reset);
+const openOptions = (e) => {
+  e.preventDefault();
+  chrome.runtime.openOptionsPage();
+};
+$("instellingen").addEventListener("click", openOptions);
+$("naarInstellingen").addEventListener("click", openOptions);
+chrome.storage.onChanged.addListener(refreshSettings);
+
+refreshSettings();
+refreshTab();
