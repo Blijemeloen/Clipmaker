@@ -4,8 +4,10 @@
 //
 // items: [{ label, keywords: [], selector, value, type }]
 //   type "tekst": value is tekst; type "janee": value is true/false (vinkje/rondje).
-// Geeft terug: [{ label, status: "ingevuld" | "niet gevonden" | "leeg" | "fout", detail }]
-export function fillPage(items) {
+// lines: [{ code, naam, aantal }] bestelregels; het aantal komt in het vak op de rij
+//   waar de productcode (bijv. "G 30") of de productnaam staat.
+// Geeft terug: [{ label, status: "ingevuld" | "niet gevonden" | "leeg" | "fout", detail, product }]
+export function fillPage(items, lines = []) {
   const norm = (s) =>
     String(s || "")
       .toLowerCase()
@@ -169,5 +171,61 @@ export function fillPage(items) {
       results[i].detail = "keuze niet gevonden in de lijst";
     }
   });
-  return results;
+
+  // 3. Bestelregels: zoek per product de rij met de code of naam en vul het aantal in.
+  const rowText = (el) => {
+    const row = el.closest("tr, li, [role=row]");
+    if (row) return row.textContent;
+    // Anders: het grootste blok rond het vak waarin geen ander invulvak zit.
+    let node = el;
+    let text = "";
+    for (let k = 0; k < 5 && node.parentElement; k++) {
+      node = node.parentElement;
+      if (node.querySelectorAll("input:not([type=hidden]), select, textarea").length > 1) break;
+      text = node.textContent;
+      if (text.length > 300) break;
+    }
+    return text;
+  };
+  const qtyControls = controls.filter((el) => !taken.has(el) && !isToggle(el) && el.tagName !== "TEXTAREA");
+  const qtyTexts = qtyControls.map((el) => `${rowText(el)} ${describe(el).strong.join(" ")}`);
+  const codeRegex = (code) => {
+    const m = String(code || "").toUpperCase().match(/^([A-Z])(\d+)$/);
+    return m ? new RegExp(`(^|[^A-Za-z0-9])${m[1]}\\s*-?\\s*0*${m[2]}(?![0-9])`) : null; // hoofdlettergevoelig: "e 1" in gewone tekst telt niet
+  };
+  const lineResults = lines.map((l) => ({ label: `${l.code} ${l.naam}`.trim(), status: "niet gevonden", detail: "", product: true }));
+  const linePairs = [];
+  lines.forEach((l, i) => {
+    const re = codeRegex(l.code);
+    const name = norm(l.naam);
+    qtyControls.forEach((el, j) => {
+      const text = qtyTexts[j];
+      let sc = 0;
+      if (re && re.test(text)) sc += 100;
+      if (name.length >= 3 && ` ${norm(text)} `.includes(` ${name} `)) sc += 60;
+      if (sc && (el.type || "").toLowerCase() === "number") sc += 10;
+      if (sc) linePairs.push({ i, el, sc });
+    });
+  });
+  linePairs.sort((a, b) => b.sc - a.sc);
+  const lineTarget = new Array(lines.length).fill(null);
+  for (const p of linePairs) {
+    if (lineTarget[p.i] || taken.has(p.el)) continue;
+    lineTarget[p.i] = p.el;
+    taken.add(p.el);
+  }
+  lines.forEach((l, i) => {
+    if (!(l.aantal > 0)) {
+      lineResults[i].status = "leeg";
+      return;
+    }
+    const el = lineTarget[i];
+    if (!el) return;
+    if (setValue(el, String(l.aantal))) lineResults[i].status = "ingevuld";
+    else {
+      lineResults[i].status = "fout";
+      lineResults[i].detail = "aantal niet in de keuzelijst";
+    }
+  });
+  return results.concat(lineResults);
 }

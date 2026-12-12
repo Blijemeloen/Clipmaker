@@ -10,14 +10,17 @@ const items = [
   { label: "Thuis bezorgen", type: "janee", keywords: ["thuis"], value: true },
   { label: "Fax", keywords: ["fax"], value: "123" },
 ];
-const PAGE = `<label for=v>Voornaam</label><input id=v><label><input type=checkbox id=t> Zending thuis</label>`;
+const PAGE = `<label for=v>Voornaam</label><input id=v><label><input type=checkbox id=t> Zending thuis</label>
+  <table><tr><td>G 30</td><td>Aphrodite</td><td><input type=number id=q></td></tr></table>`;
 
 let browser;
 before(async () => (browser = await chromium.launch()));
 after(() => browser?.close());
 
 test("payload round-trips unicode and rejects junk", () => {
-  assert.deepEqual(decodePayload(encodePayload(items)), items);
+  const lines = [{ code: "G30", naam: "Aphrodite", aantal: 1 }];
+  assert.deepEqual(decodePayload(encodePayload(items, lines)), { items, lines });
+  assert.deepEqual(decodePayload(encodePayload(items)), { items, lines: [] });
   assert.equal(decodePayload("hallo"), null);
   assert.equal(decodePayload("BESTEL1:!!!"), null);
 });
@@ -25,7 +28,10 @@ test("payload round-trips unicode and rejects junk", () => {
 test("bookmarklet fills the page from the clipboard", async () => {
   const page = await browser.newPage();
   await page.setContent(PAGE);
-  await page.evaluate((t) => Object.defineProperty(navigator, "clipboard", { value: { readText: async () => t } }), encodePayload(items));
+  await page.evaluate(
+    (t) => Object.defineProperty(navigator, "clipboard", { value: { readText: async () => t } }),
+    encodePayload(items, [{ code: "G30", naam: "Aphrodite", aantal: 2 }]),
+  );
   const alerts = [];
   page.on("dialog", (d) => (alerts.push(d.message()), d.accept()));
   const code = bookmarkletCode();
@@ -34,8 +40,9 @@ test("bookmarklet fills the page from the clipboard", async () => {
   await page.waitForFunction(() => document.getElementById("v").value !== "");
   assert.equal(await page.inputValue("#v"), "Zoë");
   assert.equal(await page.isChecked("#t"), true);
+  assert.equal(await page.inputValue("#q"), "2");
   await page.waitForTimeout(100);
-  assert.match(alerts[0], /2 veld\(en\) ingevuld.*\n.*Fax/s);
+  assert.match(alerts[0], /2 veld\(en\) en 1 product\(en\) ingevuld.*\n.*Fax/s);
   await page.close();
 });
 

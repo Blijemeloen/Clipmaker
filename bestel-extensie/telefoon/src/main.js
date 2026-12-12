@@ -166,7 +166,8 @@ async function copyForFilling() {
     return;
   }
   try {
-    await navigator.clipboard.writeText(encodePayload(items));
+    const lines = order.lines().map(({ code, naam, aantal }) => ({ code, naam, aantal }));
+    await navigator.clipboard.writeText(encodePayload(items, lines));
     status("goed", "✓ Gekopieerd. Open nu de bestelpagina in Safari en tik op de bladwijzer 'Bestelling invullen'.");
   } catch (err) {
     status("fout", `Kopiëren lukte niet (${err.message}). Probeer het nog een keer.`);

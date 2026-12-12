@@ -124,16 +124,17 @@ async function onFill({ auto = false } = {}) {
     return;
   }
   try {
-    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items] });
-    const done = result.filter((r) => r.status === "ingevuld").length;
+    const lines = order.lines().map(({ code, naam, aantal }) => ({ code, naam, aantal }));
+    const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items, lines] });
+    const done = result.filter((r) => !r.product && r.status === "ingevuld").length;
+    const products = result.filter((r) => r.product && r.status === "ingevuld").length;
     const missing = result.filter((r) => r.status === "niet gevonden" || r.status === "fout");
-    let msg = `${prefix}${done} veld(en) ingevuld (groen omrand op de pagina).`;
+    let msg = `${prefix}${done} veld(en) en ${products} product(en) ingevuld (groen omrand op de pagina).`;
     if (unsure.length) msg += `\nNiet ingevuld wegens twijfel [?]: ${unsure.map((f) => f.label).join(", ")}.`;
     if (missing.length) {
       msg += "\nNiet gevonden, vul deze zelf in of kopieer ze met 📋:\n";
       msg += missing.map((r) => `• ${r.label}${r.detail ? ` (${r.detail})` : ""}`).join("\n");
     }
-    msg += "\nDe producten vul je nog zelf in; gebruik daarvoor 📋 Kopieer bestelling.";
     msg += "\nControleer alles en klik daarna zelf op versturen.";
     showStatus(missing.length ? "info" : "goed", msg);
   } catch (err) {
