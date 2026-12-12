@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bestelblaadje Scanner",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Lees een foto van een bestelblaadje uit en vul de bestelling automatisch in op de website.",
   "action": {
     "default_title": "Bestelblaadje Scanner"

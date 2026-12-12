@@ -3,6 +3,8 @@ import { extractOrder } from "./lib/extract.js";
 import { fillPage } from "./lib/fill.js";
 import { prepareImage } from "./lib/image.js";
 import { createOrderUI } from "./order-ui.js";
+import { readCustomerValues, renderCustomerFields, shippingFrom } from "./customer-ui.js";
+import { fillItems } from "./lib/fill-items.js";
 import { startPhoneReceiver } from "./phone-receiver.js";
 
 const $ = (id) => document.getElementById(id);
@@ -59,66 +61,14 @@ async function addFiles(fileList) {
   renderPhotos();
 }
 
-// Verzendkosten volgen de vinkjes "Thuis bezorgen" en "Niet bij buren".
-function shippingChoice() {
-  const values = currentValues();
-  const byRole = (role) => settings.fields.some((f) => f.role === role && values[f.key] === true);
-  return { thuis: byRole("thuis"), nietBijBuren: byRole("nietBijBuren") };
+function currentValues() {
+  return readCustomerValues($("velden"));
 }
-const order = createOrderUI($("bestelling"), { getShipping: shippingChoice });
-
-function janeeField(f, checked) {
-  const wrap = document.createElement("label");
-  wrap.className = "veld janee";
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.dataset.key = f.key;
-  box.checked = checked === true;
-  box.addEventListener("change", () => order.update());
-  wrap.append(box, f.label);
-  return wrap;
-}
+const order = createOrderUI($("bestelling"), { getShipping: () => shippingFrom(settings.fields, currentValues()) });
 
 function renderFields(values) {
-  const box = $("velden");
-  box.replaceChildren(
-    ...settings.fields.map((f) => {
-      if (f.type === "janee") return janeeField(f, values[f.key]);
-      const wrap = document.createElement("div");
-      wrap.className = "veld";
-      const label = document.createElement("label");
-      label.textContent = f.label;
-      label.htmlFor = `veld_${f.key}`;
-      const input = document.createElement(f.multiline ? "textarea" : "input");
-      input.id = `veld_${f.key}`;
-      input.dataset.key = f.key;
-      input.value = typeof values[f.key] === "string" ? values[f.key] : "";
-      if (f.multiline) input.rows = Math.max(3, input.value.split("\n").length + 1);
-      if (input.value.includes("[?]")) input.style.borderColor = "#d97706";
-      const copy = document.createElement("button");
-      copy.textContent = "📋";
-      copy.title = "Kopiëren";
-      copy.addEventListener("click", async () => {
-        await navigator.clipboard.writeText(input.value);
-        copy.textContent = "✓";
-        setTimeout(() => (copy.textContent = "📋"), 1200);
-      });
-      const row = document.createElement("div");
-      row.className = "rij";
-      row.append(input, copy);
-      wrap.append(label, row);
-      return wrap;
-    }),
-  );
+  renderCustomerFields($("velden"), settings.fields, values, () => order.update());
   $("formulier").classList.remove("verborgen");
-}
-
-function currentValues() {
-  const values = {};
-  for (const el of $("velden").querySelectorAll("[data-key]")) {
-    values[el.dataset.key] = el.type === "checkbox" ? el.checked : el.value;
-  }
-  return values;
 }
 
 async function onExtract() {
@@ -153,8 +103,7 @@ async function onFill({ auto = false } = {}) {
     showStatus(auto ? "info" : "fout", `${prefix}Open de bestelpagina van de website in het actieve tabblad en klik op "Invullen op deze pagina".`);
     return;
   }
-  const vals = currentValues();
-  const unsure = settings.fields.filter((f) => typeof vals[f.key] === "string" && vals[f.key].includes("[?]"));
+  const { items, unsure } = fillItems(settings.fields, currentValues());
   if (unsure.length && !auto) {
     showStatus("fout", `Controleer eerst de velden met [?] en haal het [?] weg:\n${unsure.map((f) => `• ${f.label}`).join("\n")}`);
     return;
@@ -174,21 +123,12 @@ async function onFill({ auto = false } = {}) {
     );
     return;
   }
-  const values = currentValues();
-  const skip = new Set(unsure.map((f) => f.key)); // twijfelgevallen niet automatisch invullen
-  const items = settings.fields.map((f) => ({
-    label: f.label,
-    keywords: f.keywords,
-    selector: f.selector,
-    type: f.type,
-    value: skip.has(f.key) ? "" : values[f.key] ?? "",
-  }));
   try {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items] });
     const done = result.filter((r) => r.status === "ingevuld").length;
     const missing = result.filter((r) => r.status === "niet gevonden" || r.status === "fout");
     let msg = `${prefix}${done} veld(en) ingevuld (groen omrand op de pagina).`;
-    if (skip.size) msg += `\nNiet ingevuld wegens twijfel [?]: ${unsure.map((f) => f.label).join(", ")}.`;
+    if (unsure.length) msg += `\nNiet ingevuld wegens twijfel [?]: ${unsure.map((f) => f.label).join(", ")}.`;
     if (missing.length) {
       msg += "\nNiet gevonden, vul deze zelf in of kopieer ze met 📋:\n";
       msg += missing.map((r) => `• ${r.label}${r.detail ? ` (${r.detail})` : ""}`).join("\n");

@@ -8,7 +8,7 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 
-export function createOrderUI(root, { getShipping }) {
+export function createOrderUI(root, { getShipping, onChange = () => {} }) {
   let rows = []; // [{ code, aantal, naam, prijs }]
   let written = { aantal: "", bedrag: "" };
 
@@ -68,6 +68,7 @@ export function createOrderUI(root, { getShipping }) {
   }
 
   function update() {
+    onChange();
     const lines = priceLines(rows);
     const t = totals(lines, getShipping());
     summary.replaceChildren(
@@ -106,6 +107,7 @@ export function createOrderUI(root, { getShipping }) {
       render();
     },
     lines: () => priceLines(rows),
+    state: () => ({ rows: rows.map((r) => ({ ...r })), written }),
     update,
   };
 }
