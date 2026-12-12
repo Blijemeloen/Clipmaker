@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2e9e5b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Bestelling sturen</title>
+  <link rel="stylesheet" href="../src/style.css">
+  <style>
+    body { max-width: 520px; margin: 0 auto; padding: 16px; font-size: 16px; }
+    h1 { font-size: 20px; }
+    .groot { display: block; width: 100%; padding: 16px; font-size: 18px; margin-bottom: 10px; text-align: center; }
+    .fotos { gap: 8px; }
+    .foto { position: relative; }
+    .foto img { height: 110px; }
+    .foto button { position: absolute; top: 2px; right: 2px; padding: 2px 7px; }
+  </style>
+</head>
+<body>
+  <h1>📋 Bestelling sturen</h1>
+
+  <div id="nietGekoppeld" class="melding fout verborgen">
+    Deze telefoon is nog niet gekoppeld. Open op de laptop de instellingen van de extensie,
+    kies "Telefoon koppelen" en scan de QR-code met deze telefoon.
+  </div>
+
+  <div id="app" class="verborgen">
+    <p class="klein">Maak een foto van elke ingevulde pagina van één klant (productpagina's én de pagina met de klantgegevens).</p>
+    <label class="primair groot" style="background:var(--groen);color:#fff;border-radius:8px;cursor:pointer">
+      📷 Foto maken
+      <input id="camera" type="file" accept="image/*" capture="environment" class="verborgen">
+    </label>
+    <label class="groot" style="border:1px solid var(--rand);border-radius:8px;background:#fff;cursor:pointer;font-weight:400">
+      🖼️ Kies uit galerij
+      <input id="galerij" type="file" accept="image/*" multiple class="verborgen">
+    </label>
+    <div id="fotos" class="fotos"></div>
+    <button id="versturen" class="primair groot" style="margin-top:14px" disabled>Versturen naar laptop</button>
+    <div id="status" class="melding verborgen"></div>
+    <p class="klein" style="margin-top:24px">De foto's worden op deze telefoon versleuteld voordat ze verstuurd worden.
+      Alleen de gekoppelde laptop kan ze openen. Niet ontvangen foto's worden na een paar uur gewist.</p>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

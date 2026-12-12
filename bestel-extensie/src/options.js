@@ -1,4 +1,6 @@
-import { DEFAULT_FIELDS, loadSettings, normalizeFields, saveSettings } from "./lib/fields.js";
+import QRCode from "qrcode";
+import { DEFAULT_FIELDS, loadSettings, normalizeFields, savePhoneSettings, saveSettings } from "./lib/fields.js";
+import { isValidPairing, newPairing, pairingUrl } from "./lib/relay-crypto.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -80,11 +82,44 @@ $("opslaan").addEventListener("click", async () => {
     showStatus("fout", "Er moet minstens één veld zijn.");
     return;
   }
+  try {
+    await savePhoneSettings({ autoFill: $("autoFill").checked, phoneUrl: $("phoneUrl").value });
+  } catch (err) {
+    showStatus("fout", err.message);
+    return;
+  }
   await saveSettings({ apiKey, fields });
   render(fields);
   showStatus("goed", "Opgeslagen.");
 });
 
+// --- Telefoon koppelen ---
+async function showPairing(show) {
+  const { pairing, phoneUrl } = await loadSettings();
+  const paired = isValidPairing(pairing);
+  $("koppelStatus").textContent = paired ? "✓ Er is een telefoon gekoppeld." : "Nog geen telefoon gekoppeld.";
+  $("koppel").textContent = paired ? "Nieuwe koppeling maken (oude telefoon werkt dan niet meer)" : "Telefoon koppelen";
+  $("toonQr").classList.toggle("verborgen", !paired || show);
+  $("ontkoppel").classList.toggle("verborgen", !paired);
+  $("qrBlok").classList.toggle("verborgen", !(paired && show));
+  if (paired && show) {
+    const url = $("phoneUrl").value.trim() || phoneUrl;
+    await QRCode.toCanvas($("qr"), pairingUrl(url, pairing), { width: 260, margin: 2 });
+  }
+}
+$("koppel").addEventListener("click", async () => {
+  await chrome.storage.local.set({ pairing: newPairing() });
+  showPairing(true);
+});
+$("toonQr").addEventListener("click", () => showPairing(true));
+$("ontkoppel").addEventListener("click", async () => {
+  await chrome.storage.local.remove(["pairing", "lastId"]);
+  showPairing(false);
+});
+
 const settings = await loadSettings();
 $("apiKey").value = settings.apiKey;
+$("autoFill").checked = settings.autoFill;
+$("phoneUrl").value = settings.phoneUrl;
 render(settings.fields);
+showPairing(false);

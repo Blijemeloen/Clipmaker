@@ -42,6 +42,30 @@
     </div>
   </div>
 
+  <div class="kaart">
+    <h2 style="margin-top:0">Telefoon koppelen</h2>
+    <p class="klein">
+      Maak foto's met je telefoon en stuur ze direct naar deze laptop. De foto's worden op je telefoon versleuteld
+      en gaan via de gratis dienst ntfy.sh; alleen deze laptop kan ze openen. Houd het zijpaneel open om ze te ontvangen.
+    </p>
+    <div id="koppelStatus" class="melding info"></div>
+    <div class="knoppen">
+      <button id="koppel">Nieuwe koppeling maken</button>
+      <button id="toonQr" class="verborgen">QR-code opnieuw tonen</button>
+      <button id="ontkoppel" class="verborgen">Ontkoppelen</button>
+    </div>
+    <div id="qrBlok" class="verborgen" style="margin-top:10px">
+      <p>Scan deze code met de camera van je telefoon en open de link. Zet de pagina daarna op je beginscherm
+        (Chrome: ⋮ &gt; Toevoegen aan startscherm; iPhone: Deel &gt; Zet op beginscherm).</p>
+      <canvas id="qr"></canvas>
+      <p class="klein">Deze code is geheim: wie hem scant, kan foto's naar deze laptop sturen.</p>
+    </div>
+    <label class="janee" style="margin-top:10px"><input type="checkbox" id="autoFill">
+      Ontvangen foto's automatisch invullen op de geopende bestelpagina</label>
+    <label for="phoneUrl" style="margin-top:10px">Adres van de telefoonpagina</label>
+    <input id="phoneUrl" type="url">
+  </div>
+
   <div class="knoppen">
     <button id="opslaan" class="primair">Opslaan</button>
   </div>

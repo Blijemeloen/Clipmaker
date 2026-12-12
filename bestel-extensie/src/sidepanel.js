@@ -3,9 +3,10 @@ import { extractOrder } from "./lib/extract.js";
 import { fillPage } from "./lib/fill.js";
 import { prepareImage } from "./lib/image.js";
 import { createOrderUI } from "./order-ui.js";
+import { startPhoneReceiver } from "./phone-receiver.js";
 
 const $ = (id) => document.getElementById(id);
-let settings = { apiKey: "", fields: [] };
+let settings = { apiKey: "", fields: [], autoFill: true };
 let images = [];
 let currentTab = null;
 
@@ -135,45 +136,59 @@ async function onExtract() {
     if (hasDoubt) msg += "\nVelden met [?] waren moeilijk te lezen (oranje rand).";
     if (notes) msg += `\nOpmerking: ${notes}`;
     showStatus(hasDoubt || notes ? "info" : "goed", msg);
+    return true;
   } catch (err) {
     showStatus("fout", err.message);
+    return false;
   } finally {
     $("uitlezen").disabled = images.length === 0;
   }
 }
 
-async function onFill() {
+// auto = na ontvangst van foto's van de telefoon, zonder klik.
+async function onFill({ auto = false } = {}) {
   const tab = currentTab;
+  const prefix = auto ? `${$("status").textContent}\n\n` : "";
   if (!tab?.id || !/^https?:/.test(tab.url || "")) {
-    showStatus("fout", "Open eerst de bestelpagina van de website in het actieve tabblad.");
+    showStatus(auto ? "info" : "fout", `${prefix}Open de bestelpagina van de website in het actieve tabblad en klik op "Invullen op deze pagina".`);
     return;
   }
   const vals = currentValues();
   const unsure = settings.fields.filter((f) => typeof vals[f.key] === "string" && vals[f.key].includes("[?]"));
-  if (unsure.length) {
+  if (unsure.length && !auto) {
     showStatus("fout", `Controleer eerst de velden met [?] en haal het [?] weg:\n${unsure.map((f) => `• ${f.label}`).join("\n")}`);
     return;
   }
   const origin = `${new URL(tab.url).origin}/*`;
-  // Moet de eerste aanroep in de klik zijn, anders weigert Chrome de vraag.
-  const granted = await chrome.permissions.request({ origins: [origin] });
+  // Bij een klik moet dit de eerste aanroep zijn, anders weigert Chrome de vraag.
+  // Automatisch kan alleen als de toestemming er al is.
+  const granted = auto
+    ? await chrome.permissions.contains({ origins: [origin] })
+    : await chrome.permissions.request({ origins: [origin] });
   if (!granted) {
-    showStatus("fout", "Zonder toestemming voor deze website kan de extensie niets invullen.");
+    showStatus(
+      auto ? "info" : "fout",
+      auto
+        ? `${prefix}Klik één keer op "Invullen op deze pagina" om de extensie toestemming te geven voor deze website. Daarna gaat het vanzelf.`
+        : "Zonder toestemming voor deze website kan de extensie niets invullen.",
+    );
     return;
   }
   const values = currentValues();
+  const skip = new Set(unsure.map((f) => f.key)); // twijfelgevallen niet automatisch invullen
   const items = settings.fields.map((f) => ({
     label: f.label,
     keywords: f.keywords,
     selector: f.selector,
     type: f.type,
-    value: values[f.key] ?? "",
+    value: skip.has(f.key) ? "" : values[f.key] ?? "",
   }));
   try {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items] });
     const done = result.filter((r) => r.status === "ingevuld").length;
     const missing = result.filter((r) => r.status === "niet gevonden" || r.status === "fout");
-    let msg = `${done} veld(en) ingevuld (groen omrand op de pagina).`;
+    let msg = `${prefix}${done} veld(en) ingevuld (groen omrand op de pagina).`;
+    if (skip.size) msg += `\nNiet ingevuld wegens twijfel [?]: ${unsure.map((f) => f.label).join(", ")}.`;
     if (missing.length) {
       msg += "\nNiet gevonden, vul deze zelf in of kopieer ze met 📋:\n";
       msg += missing.map((r) => `• ${r.label}${r.detail ? ` (${r.detail})` : ""}`).join("\n");
@@ -215,7 +230,7 @@ document.addEventListener("paste", (e) => {
   addFiles(e.clipboardData.files);
 });
 $("uitlezen").addEventListener("click", onExtract);
-$("invullen").addEventListener("click", onFill);
+$("invullen").addEventListener("click", () => onFill());
 $("opnieuw").addEventListener("click", reset);
 const openOptions = (e) => {
   e.preventDefault();
@@ -224,6 +239,31 @@ const openOptions = (e) => {
 $("instellingen").addEventListener("click", openOptions);
 $("naarInstellingen").addEventListener("click", openOptions);
 chrome.storage.onChanged.addListener(refreshSettings);
+
+// Foto's van de telefoon: automatisch uitlezen en (als dat aan staat) invullen.
+const PHONE_STATES = {
+  verbonden: "📱 Klaar om foto's van je telefoon te ontvangen.",
+  "geen verbinding": "📱 Geen verbinding met de telefoondienst, opnieuw proberen…",
+  "niet gekoppeld": "",
+};
+startPhoneReceiver({
+  onState: (state, err) => {
+    const el = $("telefoon");
+    if (state === "fout") {
+      el.textContent = `📱 Foto van telefoon kon niet worden gelezen (${err?.message || "onbekend"}).`;
+    } else {
+      el.textContent = PHONE_STATES[state] ?? "";
+    }
+    el.classList.toggle("verborgen", !el.textContent);
+  },
+  onBatch: async (photos) => {
+    reset();
+    images = photos;
+    renderPhotos();
+    await refreshTab();
+    if ((await onExtract()) && settings.autoFill) await onFill({ auto: true });
+  },
+});
 
 refreshSettings();
 refreshTab();

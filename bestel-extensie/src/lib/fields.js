@@ -68,13 +68,24 @@ export function normalizeFields(fields) {
 // Ophogen als DEFAULT_FIELDS wezenlijk verandert: oude opgeslagen velden vervallen dan.
 export const FIELDS_VERSION = 2;
 
+export const DEFAULT_PHONE_URL = "https://blijemeloen.github.io/Clipmaker/bestel-extensie/telefoon/";
+
 export async function loadSettings() {
-  const stored = await chrome.storage.local.get(["apiKey", "fields", "fieldsVersion"]);
+  const stored = await chrome.storage.local.get(["apiKey", "fields", "fieldsVersion", "autoFill", "phoneUrl", "pairing"]);
   const useStored = stored.fields?.length && stored.fieldsVersion === FIELDS_VERSION;
   return {
     apiKey: stored.apiKey || "",
     fields: normalizeFields(useStored ? stored.fields : DEFAULT_FIELDS),
+    autoFill: stored.autoFill !== false,
+    phoneUrl: stored.phoneUrl || DEFAULT_PHONE_URL,
+    pairing: stored.pairing || null,
   };
+}
+
+export async function savePhoneSettings({ autoFill, phoneUrl }) {
+  const url = String(phoneUrl || "").trim();
+  if (url && !/^https:\/\//.test(url)) throw new Error("Het adres van de telefoonpagina moet met https:// beginnen.");
+  await chrome.storage.local.set({ autoFill: Boolean(autoFill), phoneUrl: url || DEFAULT_PHONE_URL });
 }
 
 export async function saveSettings({ apiKey, fields }) {
