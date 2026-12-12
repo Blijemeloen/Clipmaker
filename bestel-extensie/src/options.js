@@ -19,13 +19,18 @@ function addRow(field = {}) {
     cellInput((field.keywords || []).join(", "), "naam, klant"),
     cellInput(field.selector, "#naam"),
   );
-  const tdCheck = document.createElement("td");
-  tdCheck.className = "smal";
-  const check = document.createElement("input");
-  check.type = "checkbox";
-  check.style.width = "auto";
-  check.checked = Boolean(field.multiline);
-  tdCheck.append(check);
+  const checkCell = (checked, cls) => {
+    const td = document.createElement("td");
+    td.className = "smal";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.className = cls;
+    check.style.width = "auto";
+    check.checked = Boolean(checked);
+    td.append(check);
+    return td;
+  };
+  tr.dataset.role = field.role || "";
   const tdDel = document.createElement("td");
   tdDel.className = "smal";
   const del = document.createElement("button");
@@ -33,14 +38,22 @@ function addRow(field = {}) {
   del.title = "Verwijderen";
   del.addEventListener("click", () => tr.remove());
   tdDel.append(del);
-  tr.append(tdCheck, tdDel);
+  tr.append(checkCell(field.type === "janee", "janee"), checkCell(field.multiline, "groot"), tdDel);
   $("rijen").append(tr);
 }
 
 function readRows() {
   return [...$("rijen").querySelectorAll("tr")].map((tr) => {
     const [label, hint, keywords, selector] = [...tr.querySelectorAll("input:not([type=checkbox])")].map((i) => i.value);
-    return { label, hint, keywords, selector, multiline: tr.querySelector("input[type=checkbox]").checked };
+    return {
+      label,
+      hint,
+      keywords,
+      selector,
+      type: tr.querySelector("input.janee").checked ? "janee" : "tekst",
+      multiline: tr.querySelector("input.groot").checked,
+      role: tr.dataset.role,
+    };
   });
 }
 

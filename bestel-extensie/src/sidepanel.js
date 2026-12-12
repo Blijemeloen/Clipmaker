@@ -2,6 +2,7 @@ import { loadSettings } from "./lib/fields.js";
 import { extractOrder } from "./lib/extract.js";
 import { fillPage } from "./lib/fill.js";
 import { prepareImage } from "./lib/image.js";
+import { createOrderUI } from "./order-ui.js";
 
 const $ = (id) => document.getElementById(id);
 let settings = { apiKey: "", fields: [] };
@@ -57,10 +58,31 @@ async function addFiles(fileList) {
   renderPhotos();
 }
 
+// Verzendkosten volgen de vinkjes "Thuis bezorgen" en "Niet bij buren".
+function shippingChoice() {
+  const values = currentValues();
+  const byRole = (role) => settings.fields.some((f) => f.role === role && values[f.key] === true);
+  return { thuis: byRole("thuis"), nietBijBuren: byRole("nietBijBuren") };
+}
+const order = createOrderUI($("bestelling"), { getShipping: shippingChoice });
+
+function janeeField(f, checked) {
+  const wrap = document.createElement("label");
+  wrap.className = "veld janee";
+  const box = document.createElement("input");
+  box.type = "checkbox";
+  box.dataset.key = f.key;
+  box.checked = checked === true;
+  box.addEventListener("change", () => order.update());
+  wrap.append(box, f.label);
+  return wrap;
+}
+
 function renderFields(values) {
   const box = $("velden");
   box.replaceChildren(
     ...settings.fields.map((f) => {
+      if (f.type === "janee") return janeeField(f, values[f.key]);
       const wrap = document.createElement("div");
       wrap.className = "veld";
       const label = document.createElement("label");
@@ -69,7 +91,7 @@ function renderFields(values) {
       const input = document.createElement(f.multiline ? "textarea" : "input");
       input.id = `veld_${f.key}`;
       input.dataset.key = f.key;
-      input.value = values[f.key] || "";
+      input.value = typeof values[f.key] === "string" ? values[f.key] : "";
       if (f.multiline) input.rows = Math.max(3, input.value.split("\n").length + 1);
       if (input.value.includes("[?]")) input.style.borderColor = "#d97706";
       const copy = document.createElement("button");
@@ -92,7 +114,9 @@ function renderFields(values) {
 
 function currentValues() {
   const values = {};
-  for (const el of $("velden").querySelectorAll("[data-key]")) values[el.dataset.key] = el.value;
+  for (const el of $("velden").querySelectorAll("[data-key]")) {
+    values[el.dataset.key] = el.type === "checkbox" ? el.checked : el.value;
+  }
   return values;
 }
 
@@ -101,9 +125,12 @@ async function onExtract() {
   $("uitlezen").disabled = true;
   showStatus("info", "Bezig met uitlezen… dit duurt meestal 10 tot 30 seconden.");
   try {
-    const { values, notes } = await extractOrder({ apiKey: settings.apiKey, images, fields: settings.fields });
+    const { values, regels, written, notes } = await extractOrder({ apiKey: settings.apiKey, images, fields: settings.fields });
     renderFields(values);
-    const hasDoubt = Object.values(values).some((v) => v.includes("[?]"));
+    order.set(regels, written);
+    const hasDoubt =
+      Object.values(values).some((v) => typeof v === "string" && v.includes("[?]")) ||
+      regels.some((r) => `${r.code}${r.naam}${r.prijs}`.includes("[?]"));
     let msg = "Klaar! Controleer de gegevens hieronder.";
     if (hasDoubt) msg += "\nVelden met [?] waren moeilijk te lezen (oranje rand).";
     if (notes) msg += `\nOpmerking: ${notes}`;
@@ -121,7 +148,8 @@ async function onFill() {
     showStatus("fout", "Open eerst de bestelpagina van de website in het actieve tabblad.");
     return;
   }
-  const unsure = settings.fields.filter((f) => (currentValues()[f.key] || "").includes("[?]"));
+  const vals = currentValues();
+  const unsure = settings.fields.filter((f) => typeof vals[f.key] === "string" && vals[f.key].includes("[?]"));
   if (unsure.length) {
     showStatus("fout", `Controleer eerst de velden met [?] en haal het [?] weg:\n${unsure.map((f) => `• ${f.label}`).join("\n")}`);
     return;
@@ -138,7 +166,8 @@ async function onFill() {
     label: f.label,
     keywords: f.keywords,
     selector: f.selector,
-    value: values[f.key] || "",
+    type: f.type,
+    value: values[f.key] ?? "",
   }));
   try {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: fillPage, args: [items] });
@@ -149,6 +178,7 @@ async function onFill() {
       msg += "\nNiet gevonden, vul deze zelf in of kopieer ze met 📋:\n";
       msg += missing.map((r) => `• ${r.label}${r.detail ? ` (${r.detail})` : ""}`).join("\n");
     }
+    msg += "\nDe producten vul je nog zelf in; gebruik daarvoor 📋 Kopieer bestelling.";
     msg += "\nControleer alles en klik daarna zelf op versturen.";
     showStatus(missing.length ? "info" : "goed", msg);
   } catch (err) {
@@ -161,6 +191,7 @@ function reset() {
   images = [];
   renderPhotos();
   $("formulier").classList.add("verborgen");
+  order.set([], null);
   $("velden").replaceChildren();
   $("bestand").value = "";
   hideStatus();

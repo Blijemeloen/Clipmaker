@@ -25,3 +25,16 @@ label { display: block; font-weight: 600; margin-bottom: 3px; }
 .klein { font-size: 12px; color: var(--grijs); }
 .verborgen { display: none !important; }
 ul.resultaat { margin: 4px 0 0; padding-left: 18px; }
+table.bestelling { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.bestelling th { text-align: left; font-size: 11px; color: var(--grijs); font-weight: 600; padding: 2px; }
+table.bestelling td { padding: 2px; }
+table.bestelling input { padding: 4px; }
+table.bestelling input.aantal { width: 48px; }
+table.bestelling input.code { width: 50px; text-transform: uppercase; }
+table.bestelling input.prijs { width: 66px; }
+table.bestelling input[readonly] { background: #f3f4f6; border-color: transparent; }
+table.bestelling td.bedrag { white-space: nowrap; text-align: right; }
+table.bestelling tr.waarschuwing input { border-color: #d97706; }
+.totaal { margin-top: 8px; text-align: right; }
+.janee { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.janee input { width: auto; }

@@ -2,7 +2,8 @@
 // LET OP: fillPage wordt met chrome.scripting.executeScript in de pagina
 // uitgevoerd en mag dus niets van buiten deze functie gebruiken.
 //
-// items: [{ label, keywords: [], selector, value }]
+// items: [{ label, keywords: [], selector, value, type }]
+//   type "tekst": value is tekst; type "janee": value is true/false (vinkje/rondje).
 // Geeft terug: [{ label, status: "ingevuld" | "niet gevonden" | "leeg" | "fout", detail }]
 export function fillPage(items) {
   const norm = (s) =>
@@ -14,7 +15,8 @@ export function fillPage(items) {
       .trim();
   const compact = (s) => norm(s).replace(/ /g, "");
 
-  const SKIP_TYPES = ["hidden", "submit", "button", "checkbox", "radio", "file", "image", "reset", "password", "range", "color"];
+  const SKIP_TYPES = ["hidden", "submit", "button", "file", "image", "reset", "password", "range", "color"];
+  const isToggle = (el) => ["checkbox", "radio"].includes((el.type || "").toLowerCase());
   const isVisible = (el) => {
     const r = el.getBoundingClientRect();
     const st = getComputedStyle(el);
@@ -42,6 +44,13 @@ export function fillPage(items) {
     const cell = el.closest("td, th, dd");
     const prev = cell ? cell.previousElementSibling : el.previousElementSibling;
     if (prev && prev.textContent.length < 80) strong.push(prev.textContent);
+    if (isToggle(el)) {
+      // Bij vinkjes staat de tekst meestal erna.
+      const next = cell ? cell.nextElementSibling : el.nextElementSibling;
+      if (next && next.textContent.length < 120) strong.push(next.textContent);
+      const after = el.nextSibling;
+      if (after && after.nodeType === 3 && after.textContent.trim()) strong.push(after.textContent);
+    }
     const attrs = [el.name, el.id, el.getAttribute("autocomplete")].filter(Boolean);
     return { strong: strong.map(norm).filter(Boolean), attrs: attrs.map(compact) };
   };
@@ -72,6 +81,16 @@ export function fillPage(items) {
   };
 
   const setValue = (el, value) => {
+    if (isToggle(el)) {
+      if (!el.checked) el.click();
+      if (!el.checked) {
+        el.checked = true;
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      el.style.outline = "3px solid #2e9e5b";
+      return true;
+    }
+    if (el.tagName === "SELECT" && value === true) value = "ja";
     if (el.tagName === "SELECT") {
       const v = norm(value);
       const opts = [...el.options];
@@ -122,7 +141,10 @@ export function fillPage(items) {
   items.forEach((it, i) => {
     if (it.selector) return;
     const terms = [it.label, ...(it.keywords || [])].map(norm);
+    const wantsToggle = it.type === "janee";
     controls.forEach((el, j) => {
+      // Ja/nee-velden horen bij vinkjes of keuzelijsten, tekst bij tekstvakken.
+      if (wantsToggle ? !(isToggle(el) || el.tagName === "SELECT") : isToggle(el)) return;
       const s = score(terms, descs[j]);
       if (s > 0) pairs.push({ i, el, s });
     });
@@ -135,7 +157,7 @@ export function fillPage(items) {
   }
 
   items.forEach((it, i) => {
-    if (!String(it.value || "").trim()) {
+    if (it.value === false || it.value == null || (typeof it.value === "string" && !it.value.trim())) {
       results[i].status = "leeg";
       return;
     }

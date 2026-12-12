@@ -75,3 +75,20 @@ test("reports a bad selector and an unknown select option", async () => {
   ]);
   assert.deepEqual(res.map((r) => r.status), ["fout", "fout"]);
 });
+
+test("ticks checkboxes for yes/no fields and leaves 'no' alone", async () => {
+  await page.setContent(`<form>
+    <label><input type="checkbox" id="thuis"> Zending thuis ontvangen</label>
+    <input type="checkbox" id="buren"><span>Niet bij buren afleveren</span>
+    <label><input type="checkbox" id="nieuws"> Nieuwsbrief</label>
+    <label>Thuis opmerking <input id="tekst"></label>
+  </form>`);
+  const res = await run([
+    { label: "Thuis bezorgen", type: "janee", keywords: ["thuis"], value: true },
+    { label: "Niet bij buren", type: "janee", keywords: ["buren"], value: true },
+    { label: "Nieuwsbrief", type: "janee", keywords: ["nieuwsbrief"], value: false },
+  ]);
+  assert.deepEqual(res.map((r) => r.status), ["ingevuld", "ingevuld", "leeg"]);
+  const v = await page.evaluate(() => ["thuis", "buren", "nieuws"].map((id) => document.getElementById(id).checked).concat(document.getElementById("tekst").value));
+  assert.deepEqual(v, [true, true, false, ""]);
+});
