@@ -9,3 +9,8 @@
 # Ruflo local memory databases and settings backups
 .swarm/
 .claude/settings.json.bak-*
+
+# Ruflo swarm runtime state and agent worktrees
+.claude-flow/swarm/
+.claude-flow/agents/
+.claude/worktrees/
