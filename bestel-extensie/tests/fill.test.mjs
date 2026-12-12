@@ -29,6 +29,7 @@ before(async () => {
 after(() => browser?.close());
 
 const run = (items) => page.evaluate(`(${fillPage.toString()})(${JSON.stringify(items)})`);
+const run2 = (items, lines) => page.evaluate(`(${fillPage.toString()})(${JSON.stringify(items)}, ${JSON.stringify(lines)})`);
 
 test("fills fields by label, table cell, placeholder, aria-label and selector", async () => {
   const res = await run([
@@ -91,4 +92,44 @@ test("ticks checkboxes for yes/no fields and leaves 'no' alone", async () => {
   assert.deepEqual(res.map((r) => r.status), ["ingevuld", "ingevuld", "leeg"]);
   const v = await page.evaluate(() => ["thuis", "buren", "nieuws"].map((id) => document.getElementById(id).checked).concat(document.getElementById("tekst").value));
   assert.deepEqual(v, [true, true, false, ""]);
+});
+
+test("fills product quantities in a table that looks like the paper form", async () => {
+  await page.setContent(`<form>
+    <label for=vn>Voornaam</label><input id=vn>
+    <table>
+      <tr><td>G 3</td><td>I Want*</td><td>34,99</td><td><input type=number id=g3></td></tr>
+      <tr><td>G 30</td><td>Aphrodite* (Nieuw!)</td><td>54,99</td><td><input type=number id=g30></td></tr>
+      <tr><td>D 3</td><td>Oral Pleasures Pornstar Martini</td><td>19,99</td><td><select id=d3><option>0</option><option>1</option><option>2</option></select></td></tr>
+      <tr><td>R 1</td><td>Toycleaner</td><td>9,99</td><td><input id=r1></td></tr>
+    </table></form>`);
+  const res = await run2(
+    [{ label: "Voornaam", keywords: ["voornaam"], value: "Anna" }],
+    [
+      { code: "G30", naam: "Aphrodite", aantal: 1 },
+      { code: "D3", naam: "Oral Pleasures Pornstar Martini", aantal: 2 },
+      { code: "Z9", naam: "Truth/Dare", aantal: 1 },
+      { code: "R1", naam: "Toycleaner", aantal: 0 },
+    ],
+  );
+  assert.deepEqual(res.map((r) => [r.label, r.status, Boolean(r.product)]), [
+    ["Voornaam", "ingevuld", false],
+    ["G30 Aphrodite", "ingevuld", true],
+    ["D3 Oral Pleasures Pornstar Martini", "ingevuld", true],
+    ["Z9 Truth/Dare", "niet gevonden", true],
+    ["R1 Toycleaner", "leeg", true],
+  ]);
+  const v = await page.evaluate(() => ["vn", "g3", "g30", "d3", "r1"].map((id) => document.getElementById(id).value));
+  assert.deepEqual(v, ["Anna", "", "1", "2", ""], "G 3 mag niet als G 30 gelden");
+});
+
+test("fills product quantities in shop-style cards found by name only", async () => {
+  await page.setContent(`<div class=shop>
+    <div class=card><h3>Lover Plus</h3><span>€ 49,99</span><input aria-label="Aantal" value="0"><button>+</button></div>
+    <div class=card><h3>The Royal</h3><span>€ 69,99</span><input aria-label="Aantal" value="0"><button>+</button></div>
+  </div>`);
+  const res = await run2([], [{ code: "K7", naam: "The Royal", aantal: 3 }]);
+  assert.equal(res[0].status, "ingevuld");
+  const v = await page.evaluate(() => [...document.querySelectorAll("input")].map((i) => i.value));
+  assert.deepEqual(v, ["0", "3"]);
 });
