@@ -15,4 +15,8 @@ Per jaar 61 starts bij hogere kosten, samen maximaal 90 kalenderdagen. Gepland r
 
 [Logboek en instructies](03-Onderzoek/Team-van-Wijk-onderzoek.md) · [Instap en winstdoel](03-Onderzoek/lab2883/) · [Risico bij doel](03-Onderzoek/lab2884/) · [Resultaten](03-Onderzoek/lab2884/resultaat.csv)
 
-Volgende stap is uitzoeken waarom 17 starts na fase 1 alsnog mislukken. Voor 2023 kan fase 2 alleen het doel nooit halen zolang slechts 32 starts door fase 1 komen.
+## Analyse van de 17 mislukte tweede fases
+
+Bij 12 starts kwamen minstens zes verliezen op rij voor. Bij 9 starts bleef op enig moment te weinig ruimte voor het minimumvolume. Deze groepen overlappen. Bij 2 starts bleven na de eerste fase minder dan vier kalenderdagen over. [Details per start](03-Onderzoek/lab2884/uitval.csv) zijn opnieuw te berekenen vanuit lab2884 met `python3 uitval.py`.
+
+Ronde 2885 test tijdelijk minder risico na een verliesreeks. [Onderzoeksopzet](03-Onderzoek/lab2885/ontwerp.txt)
