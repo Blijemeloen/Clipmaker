@@ -1,3 +1,9 @@
+# Ronde 2893 · openingsgrenzen in fase 1
+
+De twee extra geslaagde starts in 2024 bij de variant Onderkant hangen af van 26 juni. De vaste blokken verbeteren niet. De EA blijft ongewijzigd.
+
+[Methode en resultaten](03-Onderzoek/lab2893/) · [Gepaarde vergelijking](03-Onderzoek/lab2893/paren.csv)
+
 # Ronde 2892 · sluitingstijden
 
 Geen van de 21 varianten geeft een consistente verbetering. Bij sluiting om 20.00 UTC komen er twee successen bij op vergelijkbare starts met hogere kosten, maar bij normale kosten vallen er drie weg. De EA blijft ongewijzigd.

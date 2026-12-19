@@ -1,0 +1,13 @@
+ const sorted=a=>a.sort((a,b)=>a-b)
+ const hs=sorted(box.map(z=>z.h)),ls=sorted(box.map(z=>z.l)),width=sorted(box.map(z=>z.h-z.l))
+ const pad=(width[5]+width[6])/8
+ const mid=(key)=>box.slice(2).map((_,i)=>sorted(box.slice(i,i+3).map(z=>z[key]))[1])
+ let hi=hs[11],lo=ls[0]
+ if(method==='Tweede'||method==='Combi'){hi=hs[10];lo=ls[1]}
+ if(method==='Mediaan'){hi=Math.max(...mid('h'));lo=Math.min(...mid('l'))}
+ if(method==='Lichaam'){hi=Math.max(...box.map(z=>Math.max(z.o,z.c)));lo=Math.min(...box.map(z=>Math.min(z.o,z.c)))}
+ if(method==='Half'){hi=(hi+hs[10])/2;lo=(lo+ls[1])/2}
+ if(method==='Buffer'||method==='Combi'){hi+=pad;lo-=pad}
+ if(method==='Vast'){hi+=.18;lo-=.18}
+ if(hi<=lo){hi=hs[11];lo=ls[0]}
+ const range=(hi-lo)/box[0].o

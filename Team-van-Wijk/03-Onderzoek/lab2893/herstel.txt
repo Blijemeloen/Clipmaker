@@ -1,0 +1,18 @@
+ const originalPeak=peak
+ if(feed==='mt'&&cost==='high'&&!lag){
+ const baseline=primary.get(id)
+ if(rule==='Onderkant'){
+ for(let i=0;i<list.length;i++){
+ const x=list[i],day=iso(x.t),ref=baseline.get(day)
+ const v=list.slice()
+ if(ref)v[i]=ref
+ else v.splice(i,1)
+ const restored=states.map((s,n)=>{
+ const t=from+Math.round(n*((to-from)/D-90)/60)*D
+ if(x.t<t||x.t>=t+90*D)return s
+ return status(order(t,v))
+ })
+ if(restored.join('')!==states.join(''))events.push([day,states.join(''),restored.join('')])
+ }
+ }}
+ peak=originalPeak

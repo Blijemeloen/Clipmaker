@@ -1,0 +1,11 @@
+ const sorted=a=>a.sort((a,b)=>a-b)
+ const hs=sorted(box.map(z=>z.h)),ls=sorted(box.map(z=>z.l)),width=sorted(box.map(z=>z.h-z.l))
+ const med=(width[5]+width[6])/2
+ const pad=method==='Vast36'?.36:med*({Kwart:.25,Heel:1}[method]??.5)
+ let hi=hs[11],lo=ls[0]
+ if(method!=='VierLos'){
+ if(hi-hs[10]>pad&&method!=='Onderkant')hi=method==='Uitschieter'?(hi+hs[10])/2:hs[10]+pad
+ if(ls[1]-lo>pad&&method!=='Bovenkant')lo=method==='Uitschieter'?(lo+ls[1])/2:ls[1]-pad
+ }
+ if(hi<=lo){hi=hs[11];lo=ls[0]}
+ const range=(hi-lo)/box[0].o

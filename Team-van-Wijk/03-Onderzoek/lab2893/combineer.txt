@@ -1,0 +1,11 @@
+ const id=[feed,y,cost,lag].join('/')
+ const dailyMap=seq=>new Map(seq.map(x=>[iso(x.t),x]))
+ if(rule==='VierLos')primary.set(id,dailyMap(list))
+ else{
+ const ref=primary.get(id),newMap=dailyMap(list)
+ const none=t=>({t,dir:0,actief:true})
+ list=[...new Set([...ref.keys(),...newMap.keys()])].sort().map(day=>{
+ const a=newMap.get(day),b=ref.get(day)
+ return {...(a||none(b.t)),alternatief:b?.alternatief||none(a.t)}
+ })
+ }
