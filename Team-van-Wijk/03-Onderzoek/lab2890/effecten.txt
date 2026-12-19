@@ -1,0 +1,24 @@
+ if(rule==='VierLos')reference=states
+ if(feed==='mt'&&cost==='high'&&!lag){
+ const baseline=rule==='VierLos'
+ for(const cash of [9750,9900]){
+ for(const x of list){
+ const z=x.alternatief
+ if(z.invalid||!z.dir)continue
+ const j=sim.exports.trade(bars,{...z,phase:1,risk:.008},z.dir,cash,cash,cost,10500-cash)
+ if(!j||j.gap)continue
+ assert(j.risk<=cash*.008+1e-6)
+ diag.push([rule,cash,iso(z.t),j.net.toFixed(2)])
+ }}
+ if(rule==='Achter'){
+ for(const day of touched){
+ p.except=day
+ const restored=[]
+ for(let n=0;n<61;n++){
+ const t=from+Math.round(n*((to-from)/D-90)/60)*D
+ restored.push(day<t||day>=t+90*D?states[n]:status(order(t)))
+ }
+ p.except=null
+ events.push([iso(day),states.join(''),restored.join(''),reference.join('')])
+ }
+ }}

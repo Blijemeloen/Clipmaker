@@ -1,0 +1,1 @@
+Achter grijpt alleen in bij een saldo onder 10000. Herhaal losse fase 2-orders bij 9750 en 9900 met drie afgeronde handelsdagen, dus doelbegrenzing actief. Test de bijdrage per dag door enkel op die datum de extra bescherming uit te schakelen, zonder kennis vooraf van uitkomsten. Vergelijk ook 5 minuten vertraagde bescherming. Dit is een diagnose, geen handelsregel per datum.

@@ -1,0 +1,42 @@
+ const states=[]
+ let first=0,peak=0,fail=0,blocks='',days=0,gaps=0,wins=0,pnl=0,net=0
+ function order(t,seq=list){
+ const q=test(bars,seq,t,m,cost)
+ let cash=10000
+ for(const j of q.journal){
+ assert(j.end<t+90*D&&j.risk<=cash*.008+1e-6)
+ peak=Math.max(peak,j.risk*100/cash);cash+=j.net
+ if(j.end===q.first)cash=10000
+ }
+ return q
+ }
+ const status=q=>q.invalid?'?':q.pass?'1':'0'
+ for(let n=0;n<61;n++){
+ const q=order(from+Math.round(n*((to-from)/D-90)/60)*D)
+ states.push(status(q));first+=+!!(q.first&&!q.invalid);fail+=+!!q.breach
+ }
+ for(let t=from;t+90*D<=to;t+=90*D)blocks+=status(order(t))
+ for(let t=from;t<to;){
+ const q=order(t)
+ if(q.invalid){net='';break}
+ net+=q.journal.reduce((v,j)=>v+j.net,0)
+ t=q.pass||q.breach||q.internal?(q.journal.at(-1).exitDay+1)*D:t+90*D
+ }
+ assert.equal(new Set(list.map(x=>iso(x.t))).size,list.length)
+ for(const x of list){
+ const z=x.alternatief
+ if(z.invalid){gaps++;continue}
+ if(!z.dir)continue
+ const j=sim.exports.trade(bars,{...z,phase:1,risk:.008},z.dir,10000,10000,cost)
+ if(!j||j.gap){gaps++;continue}
+ assert(j.risk<=80.000001)
+ days++;wins+=+(j.net>0);pnl+=j.net
+ if(feed==='mt'&&cost==='high'&&!lag)diag.push([rule,iso(x.t),j.dir,j.net.toFixed(2)])
+ }
+ console.log([feed,y,cost,lag*5,rule,first,states.filter(v=>v==='1').length,states.filter(v=>v==='?').length,peak.toFixed(5),fail,net===''?'':Math.round(net),states.join(''),blocks,days,gaps,wins,Math.round(pnl)].join(';'))
+ }
+ }
+ }
+ }
+}
+fs.writeFileSync('orders.csv',diag.map(r=>r.join(';')).join('\n')+'\n')

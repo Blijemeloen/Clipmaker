@@ -1,3 +1,9 @@
+# Ronde 2890 · winst beschermen bij achterstand
+
+In 2025 haalt Achter 26 in plaats van 17 starts. Zonder de aanpassing op één dag blijven 20 successen over. De vaste blokken verbeteren niet. In 2023 blijven de opeenvolgende herstarts verliesgevend. Geen wijziging in de EA.
+
+[Methode en resultaten](03-Onderzoek/lab2890/) · [Invloed per datum](03-Onderzoek/lab2890/effect.csv)
+
 # Ronde 2889 · controle van de openingsuitbraak
 
 De fase 2-variant AlleenB verbetert 2025 van 17 naar 25 van 61. De volledige winst hangt af van 21 oktober. In vaste perioden zonder overlap blijft de score 8 van 14 complete blokken. VierLos blijft de vergelijkingsbasis.

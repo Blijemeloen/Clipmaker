@@ -1,0 +1,10 @@
+   if(x.phase===1&&p.borg!=='VierLos'){
+    const distance=10500-cash
+    const scale=p.borg==='Derde'?1/3:p.borg==='TweeDerde'?2/3:.5
+    const threshold=Math.max(risk,distance*scale)
+    const active=distance>0&&(p.borg!=='Achter'||cash<10000)&&(p.borg!=='Vroeg'||!Number.isFinite(remaining))
+    const ok=active&&Math.min(closeNet,p.borg==='EenSlot'?closeNet:previousClose)>=threshold
+    const next=ok?(threshold*.5+fee)/size+slip+carry:-Infinity
+    stop=Math.max(stop,p.borg==='Later'?pending:next)
+    pending=next
+   }
