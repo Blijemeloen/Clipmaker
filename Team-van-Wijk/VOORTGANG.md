@@ -20,3 +20,9 @@ Per jaar 61 starts bij hogere kosten, samen maximaal 90 kalenderdagen. Gepland r
 Bij 12 starts kwamen minstens zes verliezen op rij voor. Bij 9 starts bleef op enig moment te weinig ruimte voor het minimumvolume. Deze groepen overlappen. Bij 2 starts bleven na de eerste fase minder dan vier kalenderdagen over. [Details per start](03-Onderzoek/lab2884/uitval.csv) zijn opnieuw te berekenen vanuit lab2884 met `python3 uitval.py`.
 
 Ronde 2885 test tijdelijk minder risico na een verliesreeks. [Onderzoeksopzet](03-Onderzoek/lab2885/ontwerp.txt)
+
+## Uitkomst ronde 2885
+
+Na twee, drie of vier verliezen de inzet halveren leverde 130, 148 of 147 successen op. Eén signaal overslaan na drie verliezen gaf 145. VierLos blijft de vergelijkingsbasis met 154 van 244. [Alle uitkomsten](03-Onderzoek/lab2885/resultaat.csv)
+
+Volgende proef is winst beschermen tijdens een sterke order in fase 2. Het doel van 55 per jaar vereist ook verbetering van fase 1.
