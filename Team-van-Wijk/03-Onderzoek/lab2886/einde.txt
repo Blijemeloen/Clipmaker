@@ -1,0 +1,25 @@
+ if(feed==='puur'&&y===2023)assert(list[0].t<Date.UTC(2023,3,15))
+ const begin=feed==='puur'&&y===2023?Date.UTC(2023,3,15):from
+ let net=0
+ for(let t=begin;t<to;){
+ const q=test(bars,list,t,m,cost)
+ if(q.invalid){net='';break}
+ net+=q.journal.reduce((v,j)=>v+j.net,0)
+ t=q.pass||q.breach||q.internal?(q.journal.at(-1).exitDay+1)*D:t+90*D
+ }
+ for(let n=0;n<61;n++){
+ const t=begin+Math.round(n*((to-begin)/D-90)/60)*D
+ const q=test(bars,list,t,m,cost)
+ let cash=10000,peak=0
+ for(const j of q.journal){
+ assert(j.end<t+90*D&&j.risk<=cash*.008+1e-6)
+ peak=Math.max(peak,j.risk*100/cash)
+ cash+=j.net
+ if(j.end===q.first)cash=10000
+ }
+ console.log([feed,y,cost,lag*15,iso(t),iso(q.first),iso(q.pass),+q.invalid,+!!q.breach,peak.toFixed(5),list.length,net===''?'':Math.round(net),iso(q.gapTime)].join(';'))
+ }
+ }
+ }
+ }
+}

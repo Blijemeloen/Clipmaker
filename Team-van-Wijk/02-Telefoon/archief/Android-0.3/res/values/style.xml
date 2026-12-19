@@ -1,0 +1,1 @@
+<resources><style name="Team" parent="android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">#0b1016</item><item name="android:colorAccent">#65e5ac</item><item name="android:fontFamily">sans</item></style></resources>

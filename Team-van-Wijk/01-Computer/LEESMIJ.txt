@@ -1,0 +1,832 @@
+﻿TEAM VAN WIJK V27.33   |   01 Computer   |   EA 2.20
+
+NIEUW · V27.33: NAKIJKRONDE
+Hersteld:
+* Goud kon sinds V27.30 binnen de portefeuille meerdere orders op
+  hetzelfde signaal plaatsen (elke ronde van 5 minuten opnieuw). Nu weer
+  hoogstens een goudorder per sessie, zoals in V27.27-V27.29. Kantoor en
+  brug controleren dit allebei.
+* Een leeg risicoveld valt nu terug op 0,6% (was 1%).
+* Standaardinstellingen voor een nieuwe installatie passen nu bij de
+  Live-portefeuille.
+DE JUISTE LIVE-INSTELLINGEN (gelden boven alle oudere secties hieronder;
+de FTMO-instellingen verderop zijn alleen voor challenges):
+* Strategieen: alleen "Live-portefeuille" aanvinken.
+* Markten: XAU/USD, BTC/USD, ETH/USD, US500, NAS100.
+* Hoe lang 24 uur · Elke 5 min · Max. trades totaal 20 ·
+  Max. tegelijk open 8 · Pauze na trade 0 ·
+  Stop na verliezende trades 20 · Meerdere trades per markt uit.
+* Waarom "Stop na verliezende trades" 20: de uur-uitbraak en goud
+  winnen maar 25-30% van de trades. Bij 2 stopt de sessie vaak al op de
+  eerste dag, en dan schuift het kantoor ook geen stops meer op. Je
+  dagbescherming zit in de EA (DayLossLimitPct, standaard 3%).
+* Instellingen -> Standaardrisico 0,6%. Automatisch traden aan.
+* Start elke dag een nieuwe sessie (een sessie duurt hoogstens 24 uur).
+  Tussen twee sessies blijven de stops in MT5 staan, maar schuiven ze
+  niet op.
+* MT5-rekening: hedging (zie V27.32). EA-inputs: MaxRiskPct 2,
+  MaxLotsIndexCrypto 100, DayLossLimitPct 3, AlleenMeekijken false,
+  AllowLive true (alleen op een echte rekening nodig).
+
+NIEUW · V27.32: EEN TACTIEK "LIVE-PORTEFEUILLE"
+* Bovenaan de lijst Live -> Strategieen staat nu met een vinkje:
+  "Live-portefeuille: goud + crypto dag/uur + index-dip".
+* Die ene tactiek handelt alles samen: goud (Fase 2 snel), BTC/ETH-
+  dagtrend, BTC/ETH-uur-uitbraak en US500/NAS100-dip, met het dagelijkse
+  en uurlijkse beheer van de stops.
+* Een lege selectie doet precies hetzelfde. Bij een nieuwe installatie
+  staat de Live-portefeuille al aangevinkt.
+* Instellen: vink alleen de Live-portefeuille aan, markten XAU/USD,
+  BTC/USD, ETH/USD, US500 en NAS100, Max. tegelijk open 8, Elke 5 min,
+  24 uur, Automatisch traden aan. Standaardrisico 0,6%.
+* Herstel: in V27.30/V27.31 weigerde de brug een uur-trade op BTC of ETH
+  als de dag-trend op die munt al liep en "Meerdere trades per markt" uit
+  stond. Nu mag dat voor de geteste dag- en uurtactieken; het kantoor
+  controleert zelf per tactiek dat er niet twee keer dezelfde loopt.
+* Je MT5-rekening moet een hedging-rekening zijn (meerdere posities per
+  symbool). Op een netting-rekening worden twee BTC-trades samengevoegd
+  tot een positie. Je ziet het type in MT5 bij Bestand -> Inloggen op
+  handelsaccount of in het Navigator-venster ("Hedge").
+
+NIEUW · V27.31: STANDAARDRISICO 0,6%
+* Bij de eerste start van V27.31 zet het kantoor het Standaardrisico
+  eenmalig op 0,6%. Daarna blijft je eigen keuze staan (Instellingen).
+* Backtest 2019-2024, hele portefeuille, winst herbelegd: ~4,2% per
+  maand, grootste terugval ~26%. In het echt waarschijnlijk minder.
+* Index-dip gebruikt dubbel risico: 1,2% per trade.
+* Funded/FTMO-keuzes nemen het laagste van de test en dit risico, dus
+  daar wordt het ook hoogstens 0,6%.
+
+NIEUW · V27.30: CRYPTO-UUR-UITBRAAK (BTC EN ETH)
+Nieuwe geteste tactiek "Crypto-uur-uitbraak: 96-uurs hoog BTC/ETH":
+* Koop als een uurcandle sluit boven het hoogste punt van de 96 uur
+  ervoor. Alleen long. Stop 3x de gemiddelde uurbeweging (ATR48).
+* Het kantoor schuift de stop elk uur op naar het laagste punt van de
+  laatste 48 uur (alleen strakker). Geen vast doel: winnaars lopen door.
+* Ongeveer 40 trades per jaar per munt, 25-30% winnaars, een paar heel
+  grote winnaars. Een trade duurt meestal 1-2 dagen.
+* Mag naast de dag-trend op dezelfde munt lopen (zoals in de test).
+  Een handmatige positie op dezelfde munt blokkeert hem.
+* Lege selectie in Live = portefeuille + deze tactiek.
+Onderzoek (2017-2025, kosten en swap meegerekend):
+* Ook na 2022 winstgevend (BTC +0,57R, ETH +0,16R per trade).
+* Andere instellingen (48 tot 240 uur) ook allemaal winstgevend.
+* Zonder de 5 beste trades, en met dubbele kosten plus slippage, nog
+  steeds in de plus.
+* Pagina en onderzoek geven exact dezelfde signalen en uitstappen.
+Hele portefeuille met deze tactiek, eigen account, winst herbelegd
+(3000 simulaties van 3 jaar):
+  risico   per maand   jaren in de min   grootste terugval   >50% terugval
+  0,5%       ~3,1%          9%           ~21% (soms 26%)        0%
+  0,75%      ~4,4%         10%           ~30% (soms 37%)        0%
+  1,0%       ~5,7%         10%           ~39% (soms 46%)        4%
+  1,25%      ~6,8%         11%           ~47% (soms 55%)       31%
+LET OP:
+* Bijna alle extra winst komt uit crypto in 2017-2025, een periode met
+  sterke trends. Als crypto jarenlang zijwaarts gaat, valt dit tegen.
+  Reken in het echt op duidelijk minder dan de tabel.
+* Hefboom: bij 1% risico is een uur-trade op BTC vaak 50% van je
+  saldo aan positie, soms 200%. Met dag-trend en ETH erbij kan je
+  crypto-positie 2-3x je saldo zijn. Controleer de crypto-hefboom bij je
+  broker (in de EU vaak maar 1:2). Bij te weinig marge weigert MT5 de
+  order.
+* Laat het kantoor aanstaan: de stop schuift elk uur op. Staat het
+  kantoor uit, dan blijft de beginstop in MT5 staan.
+* Zet Max. tegelijk open op 8 (5 markten + 2 uur-trades + reserve).
+* Advies: begin op 0,5%, ga na 2-3 maanden echte resultaten naar 0,75%.
+  1% alleen als de echte resultaten bij de test passen.
+
+NIEUW · V27.29: RISICOGRENS LIVE 1,25%
+* Standaardrisico (Instellingen) en het risico bij een losse order gaan
+  nu tot hoogstens 1,25% per trade. Stond je hoger, dan zet het kantoor
+  dat bij het openen terug naar 1,25%.
+* Funded- en FTMO-keuzes blijven op hoogstens 0,90%.
+* Index-dip gebruikt dubbel risico, maar nooit meer dan 2% per order
+  (grens van brug en EA). Bij 1,25% wordt een dip-trade dus 2%.
+* Backtest 2018-2024 met deze portefeuille, winst herbelegd:
+    1,00%: ~2,2% per maand, grootste terugval ~33%
+    1,25%: ~2,65% per maand, grootste terugval ~39%
+  In het echt eerder 1,5-2% per maand: de goudtactiek is op deze
+  periode afgesteld. Ongeveer 4 op de 10 maanden eindigen in de min.
+* Advies: begin op 0,5%, ga na 2-3 maanden echte resultaten naar 1%,
+  en pas daarna eventueel naar 1,25%.
+* EA: MaxRiskPct op 2 laten staan (dat is ook het maximum).
+
+NIEUW · V27.28: LIVE SESSIE HANDELT ALLEEN GETESTE TACTIEKEN
+Waarom er steeds 10 trades openstonden: met een lege strategie-selectie
+koos het kantoor uit 7 algemene tactieken (scalpen, daytraden, swing,
+positie, range-breakout, mean reversion). "Swingtraden" en
+"Positietraden" geven bijna altijd een signaal zodra de trend klopt, dus
+met veel markten zat de sessie direct vol. In de kantoor-backtest op
+goud (2013-2022, kosten meegerekend) verloren ze allemaal:
+  Daytraden sessie-breakout  -0,12R per trade   192 trades per jaar
+  Daytraden trendpullback    -0,12R             446
+  Swingtraden                -0,08R              87
+  Positietraden              -0,05R             199
+  Range-breakout             -0,12R             267
+  Mean reversion             -0,10R             214
+  Scalpen                    +0,04R              92 (alleen 2013 en 2021 in de plus)
+Wat er nu verandert:
+* Lege selectie = de geteste portefeuille (goud "Fase 2 snel",
+  BTC/ETH-trend, US500/NAS100-dip), met dagelijks beheer.
+* Automatische orders komen alleen nog van tactieken met een ✓ in de
+  lijst Strategieën. De andere tactieken geven alleen een signaal in het
+  logboek ("alleen signaal, geen order").
+* Nieuwe standaardmarkten: XAU/USD, BTC/USD, ETH/USD, US500, NAS100.
+  Een bestaande sessie-instelling blijft staan: vink deze 5 markten aan.
+* Verwacht minder trades: goud gemiddeld 2 a 3 per week, BTC en ETH
+  samen ~12 per jaar, US500 en NAS100 samen ~17 per jaar.
+  Vaak gebeurt er dagen niets. Dat is de bedoeling.
+Eigen account (geen propregels), portefeuille, rente-op-rente,
+simulatie over 3 jaar met historische dagresultaten:
+  risico   per maand   per jaar   jaren in de min   grootste terugval
+  0,3%       0,8%        ~10%          10%            ~9%  (soms 12%)
+  0,5%       1,3%        ~17%          11%           ~15%  (soms 20%)
+  0,75%      1,9%        ~25%          12%           ~22%  (soms 28%)
+  1,0%       2,5%        ~33%          13%           ~29%  (soms 36%)
+Dit zijn mediane uitkomsten uit het verleden, geen belofte. Hoger
+risico verhoogt de winst en de terugval in dezelfde verhouding.
+Advies: begin op 0,5% en verhoog pas na een paar maanden echte
+resultaten. In het kantoor is 1,25% de bovengrens (vanaf V27.29).
+Instellen: Live sessie -> Strategieen leeg laten -> de 5 markten
+aanvinken -> Max. tegelijk open 8 -> Elke 5 min -> 24 uur -> start
+elke dag opnieuw (of laat het kantoor aanstaan). EA zoals bij V27.27.
+
+NIEUW · V27.27: PORTEFEUILLE GOUD + CRYPTO + INDEX
+Nieuwe strategie "Portefeuille: goud + crypto-trend + index-dip".
+Ze kiest per markt een eigen onderdeel:
+* XAU/USD: "Fase 2 snel" (Azië-uitbraak + 20-daagse uitbraak), 1x risico.
+* BTC/USD en ETH/USD: koop als een dag sluit boven het hoogste punt van
+  de 20 dagen ervoor. Stop 2x de gemiddelde dagbeweging (ATR20). Daarna
+  schuift het kantoor de stop elke dag op naar het laagste punt van de
+  laatste 10 dagen. Alleen kopen, 1x risico.
+* US500 en NAS100: koop een dip (RSI2 onder 10) zolang de dag sluit
+  boven het 200-daags gemiddelde. Stop 3x ATR20. Het kantoor sluit bij
+  een dagslot boven het 5-daags gemiddelde of na 10 dagen. 2x risico,
+  want de stop wordt zelden geraakt. Bij 0,9% is dat 1,8% per trade.
+Alle onderdelen: half risico zolang het saldo meer dan 5% onder de
+start staat (vul onder Funded account het Startkapitaal in).
+De drie onderdelen staan ook los in de lijst: "Crypto-trend: 20-daagse
+uitbraak BTC/ETH" en "Index-dip: RSI2 boven 200-daags US500/NAS100".
+
+Wat het onderzoek liet zien (kosten, swap en open verlies per dag
+meegerekend; FTMO-regels; per 200K-plek over 3 jaar, met het opnieuw
+kopen van een challenge na verlies):
+                              netto per jaar     jaren in de min
+* Alleen goud 0,9% / 0,45%         ~ $6.800             13%
+* Portefeuille 0,9% / 0,45%       ~ $14.300              3%
+  (mediaan $13.700; slechtste 10% van de jaren onder $3.300)
+$14.300 per jaar is ongeveer 7% van een 200K-account per jaar.
+Fase 2 binnen 90 dagen bij 0,9%: 66% gehaald, 23% verloren, de rest
+loopt nog. Alleen goud: 62% gehaald, 16% verloren. Voor fase 2 is de
+portefeuille dus niet beter: meer posities tegelijk geven meer kans
+op de daggrens. De winst zit in de funded fase: daar verdient de
+portefeuille ongeveer twee keer zoveel.
+Meer risico levert weinig op: 1,3% in de challenge gaf ~ $16.000 per
+jaar, maar meer gekochte challenges. Olie en een goud-trend toevoegen
+gaf niets extra.
+
+Eerlijk over de grenzen:
+* In de kantoor-backtest haalde het goud-deel ongeveer de helft van het
+  onderzoek. Reken daarom op $8.000 tot $14.000 per jaar per 200K-plek.
+* Koersen: crypto Binance 2017-2025 (geen FTMO-koersen), index Oanda
+  2005 tot mei 2020 (geen recentere indexdata getest), goud 2008-2025.
+  Swap op crypto gerekend als 20% per jaar van de positiewaarde. FTMO
+  kan duurder zijn. Controleer de swap in MT5 (Specificatie).
+* De backtestpagina kan deze strategie niet testen.
+* Het dagelijkse beheer werkt alleen als het kantoor draait. Zonder
+  kantoor blijven de eerste stop en het doel in MT5 staan.
+
+INSTELLEN
+1. Koop de FTMO 2-Step als accounttype Swing. Dat kan alleen bij de
+   aankoop. Op een gewoon (Standard) FTMO Account moet je na de
+   challenge alles sluiten voor het weekend en voor pauzes langer dan
+   2 uur. Ook stops en doelen tijdens nieuws tellen daar mee. De index-
+   en goudtrades lopen dagen door. Swing heeft minder hefboom (1:30):
+   controleer in MT5 of de marge genoeg is. In de challenge en de
+   verificatie mag vasthouden bij beide types.
+2. Installeer EA 2.20 (TeamVanWijk.mq5 uit deze zip) zoals hieronder bij
+   INSTALLEREN VAN DE EA. Compileer met F7. Inputs:
+   AlleenMeekijken = false, MaxRiskPct = 2, MaxLotsIndexCrypto = 100,
+   DayLossLimitPct = 3, SluitVoorWeekendMin = 0, SluitVoorNieuwsMin = 0.
+   Vangnet (niet in de test): SluitBijDagverliesPct = 4.
+   Nieuw in 2.20: stop verplaatsen op verzoek (alleen strakker), 220
+   dagcandles voor het 200-daags gemiddelde, en MaxLotsIndexCrypto
+   (ETH kan meer dan 1 lot nodig hebben). Deze EA is niet in MetaEditor
+   gecompileerd tijdens het maken van deze update. Test eerst op demo.
+3. Zet BTCUSD, ETHUSD, US500 en NAS100 in Marktoverzicht (Ctrl+M).
+   Open één keer een D1-grafiek van US500 en NAS100, zodat MT5 genoeg
+   dagen laadt.
+4. Kantoor: Standaardrisico (%) 0,9 in challenge en verificatie, 0,45
+   op het funded account. Vul onder Funded account het Startkapitaal in.
+5. Live sessie: Hoe lang 24 uur, Elke 5 min, Max. trades totaal 10,
+   Max. tegelijk open 5, Pauze na trade 0, Stop na verliezende trades 5.
+   Markten: XAU/USD, BTC/USD, ETH/USD, US500, NAS100.
+   Strategieën: alleen "Portefeuille: goud + crypto-trend + index-dip".
+   Automatisch traden aan, Meerdere trades per markt uit.
+6. Start elke dag een nieuwe sessie, ook in het weekend (crypto). Een
+   sessie duurt hoogstens 24 uur. De dagsignalen komen na middernacht
+   servertijd (23.00 uur Nederlandse tijd). Laat pc, MT5 en het kantoor
+   aan. Het logboek toont elke stopverplaatsing en sluiting met het
+   antwoord van MT5.
+
+NIEUW · V27.26: REM HERSTELD EN EEN BETERE REM VOOR INSTANT FUNDED
+* Hersteld: de rem van Fase 1, Fase 2 en Fase 2 snel (half risico zolang
+  het saldo meer dan 5% onder de start staat) ging live nooit aan. Het
+  kantoor las het saldo op een verkeerde plek uit. In de backtest werkte
+  de rem wel. Nu leest het kantoor het saldo uit het MT5-tradesoverzicht.
+  Is dat saldo er niet, dan staat er "Rem onbekend" bij de trade.
+* Nieuw voor "Instant funded: Azië-uitbraak goud 2R": half risico zolang
+  het saldo meer dan 4% van de start onder het hoogste saldo staat.
+  De 10%-grens van FTMO Instant loopt mee met het hoogste gesloten saldo
+  en zakt niet terug na een uitbetaling. Het kantoor onthoudt het
+  hoogste saldo per MT5-account. Vul onder Funded ook "Hoogste saldo" in
+  uit je FTMO-dashboard. Het kantoor gebruikt het hoogste van de twee.
+* Funded toont nu "Nodig voor uitbetaling": je beste dag gedeeld door
+  30%, en hoeveel winst er nog ontbreekt. FTMO telt de winst na elke
+  uitbetaling opnieuw vanaf nul. Een uitbetaling kan vanaf dag 14.
+Instant funded over een jaar, met uitbetalingen zodra het mag. Start
+elke week. Backtest van het kantoor 2013-2022 en onderzoek 2008-2025:
+                          account kwijt     gemiddeld uitbetaald
+                          binnen een jaar   per jaar (jouw 90%)
+* 0,45% zonder rem            7-9%            2,8-3,0% van het account
+* 0,45% met de nieuwe rem     0-1%            2,4-2,5% van het account
+* 0,90% zonder rem           77-78%           4,6-5,0% van het account
+Advies: Instant funded met 0,45% risico, niet 0,90%. Vraag een
+uitbetaling aan zodra je dashboard de consistentie goedkeurt. Wachten op
+meer winst leverde in de test niets extra op.
+Zonder verbetering getest voor Instant: doelen van 1R tot 3R, andere
+stops, zonder jaagfilter en extra signalen. Na 90 dagen bleef steeds
+10-19% uitbetaalbaar.
+Zonder verbetering getest voor fase 2: twee posities tegelijk, een
+andere dagstop en trendfilters over 200 dagen. "Fase 2 snel" blijft de
+keuze voor fase 2.
+
+NIEUW · V27.25: "FASE 2 SNEL: AZIË + 20-DAAGSE UITBRAAK GOUD"
+Een nieuwe strategie voor fase 2 op XAU/USD. Ze heeft twee bronnen van
+trades, met hoogstens één positie tegelijk. De EA blijft 2.19.
+* De Azië-uitbraak van "Fase 2: Azië-uitbraak goud" (V27.23).
+* Nieuw: de 20-daagse uitbraak. Een H1-slot boven het hoogste punt van de
+  laatste 20 dagcandles is een koop, onder het laagste punt een verkoop.
+  Op elk uur van de dag. Stop 1,5× ATR48, doel 3R.
+* Dezelfde rem: half risico zolang het saldo meer dan 5% onder het
+  startkapitaal staat.
+De 20-daagse uitbraak was op zichzelf positief in 2008-2013, 2014-2018
+en 2019-2025. De 10- en 55-daagse versies ook.
+Uitkomsten per 90 dagen fase 2, 0,90% risico, start elke week:
+                              binnen 30 d   90 d  limiet  mediaan
+* Fase 2, 2008-2018                 33%     56%     2%    24 d
+* Fase 2 snel, 2008-2018            43%     64%     4%    18 d
+* Fase 2, 2019-2025                 40%     66%     5%    23 d
+* Fase 2 snel, 2019-2025            43%     71%     7%    23 d
+* Backtestmotor van het kantoor (2013-2022):
+  Fase 2       32% binnen 30 dagen, 58% binnen 90, limiet 5%, mediaan 25 d
+  Fase 2 snel  38% binnen 30 dagen, 62% binnen 90, limiet 6%, mediaan 22 d
+Twee posities tegelijk ging nog iets sneller (mediaan 16-17 dagen),
+maar raakte vaker de limiet en kan niet in de backtest van het kantoor.
+Daarom één positie tegelijk.
+Getest maar niet gebruikt: RSI(2)-terugval in de trend (te zwak na
+2019), H1-terugval naar de EMA, uitbraak van de vorige dag en
+NY-momentum (niet in alle perioden positief).
+Gebruik: kies alleen "Fase 2 snel", markt XAU/USD, 0,90% risico,
+Meerdere trades per markt aan en vul onder Funded je startkapitaal in.
+"Fase 2: Azië-uitbraak goud" blijft beschikbaar als rustiger keuze.
+
+NIEUW · V27.24: FASE 1 EN INSTANT VEILIGER
+De EA blijft 2.19. Fase 2 blijft zoals in V27.23.
+"Fase 1: Azië-uitbraak goud 5R" krijgt dezelfde rem als fase 2: half
+risico zolang het saldo meer dan 5% onder het startkapitaal staat. Vul
+onder Funded je startkapitaal in.
+* +10% binnen 90 dagen blijft 32-33%. Limiet geraakt: 4-8% (was 16-19%).
+* Backtestmotor van het kantoor (2013-2022): 26% gehaald, limiet 5%
+  (was 20%).
+"Instant funded: Azië-uitbraak goud 2R" slaat een uitbraak over als het
+H1-slot al meer dan 1× ATR48 buiten de Azië-range sluit (niet najagen).
+* Backtestmotor van het kantoor, 180 dagen bij 0,45%: winst in 69% van
+  de pogingen (was 57%), mediaan +1,4% (was +0,6%), uitbetaling volgens
+  de 30%-regel mogelijk bij 30% (was 26%). Limiet geraakt: 2%.
+Wat niet hielp en dus niet is ingebouwd:
+* Dezelfde uitbraak op EUR/USD, GBP/USD en USD/JPY: geen voordeel.
+* Een tweede instap op dezelfde dag na een stop: verlies in 2008-2018.
+* Uitbraken na de Londen- of New York-sessie en tegen de trend in: geen
+  voordeel in beide perioden.
+* Het niet-najagen-filter voor fase 2: minder vaak limiet, maar trager.
+Fase 2 haalt met hoogstens 0,90% risico per trade ongeveer 52-64%
+binnen 90 dagen. Sneller kan alleen met meer risico.
+
+NIEUW · V27.23: FASE 2 SNELLER EN VEILIGER
+"Fase 2: Azië-uitbraak goud" heeft nieuwe instellingen. De naam en de
+instap blijven gelijk. De EA blijft 2.19.
+* Stop 1,5× ATR48 (was 1,75×). Doel 4R (was 3R).
+* Rem: zolang het saldo meer dan 5% onder het startkapitaal staat,
+  handelt de strategie met half risico. Vul daarvoor onder Funded je
+  startkapitaal in. Zonder startkapitaal staat de rem uit; dat zie je
+  in de voorwaarden van elk plan.
+Uitkomsten per 90 dagen, 0,90% risico, een nieuwe start elke week:
+                         binnen 30 d  60 d  90 d   limiet geraakt
+* Oud, 2008-2018              27%    42%   51%        8%
+* Nieuw, 2008-2018            29%    44%   52%        3%
+* Oud, 2019-2025              29%    48%   62%       13%
+* Nieuw, 2019-2025            37%    55%   64%        5%
+* Backtestmotor van het kantoor (2013-2022): oud 47% gehaald en 11%
+  limiet, nieuw 56% gehaald en 5% limiet. Mediaan ongeveer 30 dagen.
+Hogere doelen (5R of 6R) of een langer instapvenster gaan nog iets
+sneller, maar raken twee tot vier keer zo vaak de limiet.
+
+NIEUW · V27.22: STRATEGIEËN VOOR FASE 1 EN INSTANT FUNDED
+Twee nieuwe strategieën op XAU/USD. Ze gebruiken dezelfde Azië-uitbraak
+als de fase 2-strategie uit V27.21. Alleen de stop, het doel en het
+risico verschillen. De EA blijft 2.19. Getest op echte goudkoersen (H1).
+Afgestemd op 2008-2018, gecontroleerd op 2019 tot juni 2025.
+
+"Fase 1: Azië-uitbraak goud 5R" (FTMO fase 1: +10%, 5% per dag, 10%
+totaal, minstens 4 handelsdagen)
+* Stop 1,5× ATR48, doel 5R. Risico 0,90% per trade.
+* +10% binnen 90 dagen: 33% van de pogingen in beide perioden.
+  Limiet geraakt: 16-19%. De rest loopt na 90 dagen nog.
+* In de backtestmotor van het kantoor (2013-2022): 26% binnen 90 dagen,
+  20% limiet geraakt.
+* Zonder tijdsdruk: na een jaar 61% gehaald, 35% limiet geraakt.
+  Willekeurig traden: 39% gehaald, 61% limiet geraakt.
+* Eerlijk: met hoogstens 0,90% risico is +10% in 90 dagen vooral een
+  kwestie van geduld. Het voordeel per trade is klein (ongeveer +0,15R).
+
+"Instant funded: Azië-uitbraak goud 2R" (zoals Instant in het kantoor:
+3% per dag, 10% meeschuivend vanaf het hoogste saldo, beste dag
+hoogstens 30% van de winst)
+* Stop 1,75× ATR48, doel 2R. Zet Risico per trade op 0,45%.
+* Over 180 dagen: limiet geraakt in 0-3% van de pogingen. Een uitbetaling
+  volgens de 30%-regel was mogelijk bij 26-34%. De winst is klein: gemiddeld
+  1-2% per half jaar. Bij 0,60% risico raakt 5-11% de limiet.
+* Het kleine doel (2R) houdt de beste dag klein, zodat de 30%-regel
+  haalbaar blijft. Bij een instant-rekening telt overleven het meest.
+* Het meeschuiven is getest op het gesloten saldo. Volgt je firma het
+  hoogste vermogen tijdens open trades, dan is de echte grens strenger.
+
+Gebruik: kies in Instellingen één van de drie Azië-strategieën, markt
+XAU/USD, het risico hierboven en Meerdere trades per markt aan. Test ze
+eerst onder Backtesten op je eigen MT5-historie en op een demo.
+
+NIEUW · V27.21: FASE 2-STRATEGIE "FASE 2: AZIË-UITBRAAK GOUD"
+Een nieuwe strategie voor FTMO fase 2 op XAU/USD. Getest op echte
+goudkoersen (H1, 2008 tot juni 2025). De EA blijft 2.19.
+De regels:
+* Azië-range: hoogste en laagste koers van 00:00 tot 07:00 UTC.
+* Trend: slot van gisteren boven of onder het 50-daags gemiddelde (EMA50
+  op D1). Alleen trades met die trend mee.
+* Instap: het eerste H1-slot tussen 08:00 en 15:00 UTC buiten de range,
+  met de trend mee. Alleen in het eerste kwartier na dat slot. Hooguit
+  één trade per dag.
+* Stop 1,75× ATR (gemiddelde candle-range van de laatste 48 H1-candles).
+  Doel 3× de stopafstand (3R). Sinds V27.23: 1,5× en 4R met rem.
+Uitkomsten per 90 dagen fase 2 (+5%, max 5% per dag, max 10% totaal,
+minstens 4 handelsdagen), een nieuwe start elke week, 0,90% risico:
+* 2008-2018 (afstemmen): 59% gehaald, 6% limiet geraakt, rest loopt nog.
+* 2019-2025 (controle): 57% gehaald, 9% limiet geraakt.
+* In de eigen backtestmotor van het kantoor (2013-2022, met spread):
+  47% gehaald, 11% limiet geraakt.
+* Ter vergelijking: willekeurig kopen of verkopen haalt 50-65%, maar raakt
+  in 13-38% van de pogingen de limiet.
+* Mediaan tot +5%: ongeveer 35 dagen. Voordeel per trade: klein (ongeveer
+  +0,06 tot +0,11R). Langste verliesreeks in 17 jaar: 13 trades.
+Gebruik:
+* Kies onder Backtesten de strategie en test eerst zelf op je eigen
+  MT5-historie (tot 10 jaar).
+* Kies in Instellingen alleen deze strategie, markt XAU/USD, 0,90% risico.
+  Zet Meerdere trades per markt aan, anders komt er per sessie maar één
+  order. De strategie zelf doet hooguit één trade per dag.
+* Zonder je eigen keuze doet deze strategie niet mee.
+* Een uitkomst uit het verleden is geen belofte. Test eerst op een demo.
+
+NIEUW · V27.20: OOK LEREN VAN JE HANDMATIGE MT5-TRADES
+Het kantoor leert nu ook van trades die je zelf in MT5 plaatst. Ze krijgen
+de strategienaam Handmatig, per markt. Trades van andere EA's tellen ook
+als Handmatig. De EA blijft 2.19.
+* Zolang het kantoor op deze pc openstaat, kijkt het elke seconde in het
+  MT5-overzicht. Bij een nieuwe handmatige trade bewaart het de situatie:
+  sessie, D1-trend (als MT5 de dagcandles van die markt doorgeeft),
+  nieuws in aantocht, dag en richting.
+* Het risico is het verlies bij de eerste stop-loss die het kantoor ziet.
+  Verschuif je de stop later, dan blijft het oorspronkelijke risico staan.
+* Zonder stop-loss, of als het kantoor de trade niet open heeft gezien,
+  telt je gebruikelijke verlies als 1R. Die uitkomsten staan met ≈.
+* Bij de eerste start leert het kantoor van de laatste 25 gesloten trades
+  die MT5 doorgeeft. Staat het kantoor uit en sluit je in die tijd meer
+  dan 25 trades, dan mist het de oudste.
+* Open je een handmatige trade in een situatie waarin je vaker verliest,
+  dan krijg je een waarschuwing in beeld. Het kantoor houdt de trade niet
+  tegen en sluit niets.
+* Patronen over al je trades samen, handmatig en via het kantoor, geven
+  het kantoor half risico in die situatie.
+* Het team (Claude) ziet bij een beoordeling ook je handmatige resultaten
+  op die markt.
+Je ziet het onder Overzicht > Live > Leren van trades.
+
+NIEUW · V27.19: LEREN VAN TRADES
+Het kantoor leert nu echt van zijn eigen gesloten trades. Tot V27.18
+pauzeerde het alleen een strategie na vijf trades met minder dan 35% winst,
+en die pauze ging daarna niet meer vanzelf over.
+* Bij elke order bewaart het kantoor de situatie: sessie, richting van de
+  D1-trend, nieuws in aantocht, dag en koop of verkoop. Ook het geplande
+  risicobedrag wordt bewaard.
+* Na het sluiten meet het kantoor het resultaat in R: winst of verlies
+  gedeeld door het geplande risico. -1R is een gewoon stopverlies.
+* Per markt en strategie tellen de laatste 20 trades. Na zes trades volgt
+  een oordeel. Bij een duidelijk verliespatroon pauzeert de strategie
+  14 dagen na het laatste verlies. Daarna volgt een proef met half risico.
+  Met winst gaat de strategie weer terug naar normaal.
+* Verliest een strategie steeds in dezelfde situatie, bijvoorbeeld tegen de
+  D1-trend in of tijdens de Aziatische sessie, dan slaat het kantoor die
+  situatie 30 dagen over. Daarna eerst met half risico.
+* Verliezen alle strategieën samen vaker in een situatie, dan handelt het
+  kantoor daar met half risico.
+* Elk verlies krijgt een korte analyse, zoals tegen de trend, nieuws in
+  aantocht, binnen 30 minuten gestopt of meer verlies dan gepland.
+* Het team (Claude) krijgt bij elke beoordeling het eigen trackrecord en de
+  laatste verliezen mee. Amira krijgt de opdracht een veto te geven als een
+  setup een geleerd verliespatroon herhaalt.
+Je ziet alles onder Overzicht > Live > Leren van trades. Met Opnieuw
+beginnen tellen eerdere trades van die strategie niet meer mee.
+In V27.19 telden alleen orders via het kantoor mee. Sinds V27.20 tellen
+ook handmatige MT5-trades mee. Oudere orders zonder risicobedrag tellen
+als je gebruikelijke verlies (1R). De leerhistorie zit nu ook in de back-up.
+Het oordeel rust op weinig trades. Een pauze kan ook pech zijn.
+De backtest gebruikt deze pauzes niet. De EA blijft 2.19.
+
+NIEUW · V27.18: LIVE TOT 0,90% RISICO MET EEN TESTKEUZE
+Automatisch handelen met een overgenomen testkeuze mag nu tot 0,90% risico
+per trade. Het kantoor gebruikt het laagste van drie waarden: het risico
+uit de backtest, je kantoorinstelling (Risico per trade) en 0,90%.
+De bridge weigert elke testkeuze-order boven die grens. De EA blijft 2.19.
+Controleer in MT5 de Inputs van de EA. MaxRiskPct moet minstens 0,9 zijn
+(standaard 2). DayLossLimitPct (standaard 3) weigert een order als het
+dagresultaat plus het risico van die order de grens raakt. Bij 0,90% komt
+er na drie verliezende trades op een dag geen nieuwe order meer.
+Test eerst op een demo.
+
+NIEUW · V27.17: 10 JAAR BACKTESTEN EN TOT 0,90% RISICO
+Backtesten kan nu over 7 dagen tot 10 jaar (3660 volledige dagen).
+EA 2.19 levert per aanvraag hoogstens 732 dagen. Het kantoor vraagt een
+lange periode daarom op in delen van 700 dagen en voegt die samen.
+De EA blijft 2.19 en hoeft niet opnieuw gecompileerd te worden.
+Gaat een test niet verder terug dan ongeveer 16 maanden? Dan staat
+Max. bars in chart in MT5 nog op 100.000. Kies Backtesten > MT5 starten:
+die knop zet de limiet op 1.000.000. Of zet in MT5 bij Extra > Opties >
+Grafieken > Max. bars in chart een hogere waarde en start MT5 opnieuw.
+Tien jaar goud is ongeveer 720.000 M5-candles. Crypto handelt ook in het
+weekend. Kies daar met 1.000.000 hoogstens ongeveer 9 jaar.
+De broker moet de oude koersen ook leveren. Ontbreekt het begin, dan noemt
+de melding de eerste datum waarvoor MT5 koersen heeft.
+Tien jaar ophalen en doorrekenen duurt enkele minuten en gebruikt
+ongeveer 2,5 GB werkgeheugen. Start zo'n test buiten handelssessies.
+Funded vergelijken rekent nu met maximaal 0,90% risico per trade.
+Automatisch handelen met een testkeuze bleef in V27.17 op 0,25% per trade.
+Sinds V27.18 mag dat tot 0,90%.
+
+NIEUW · V27.16: KLEINE CORRECTIES
+De EA is ongewijzigd: gebruik EA 2.19 uit V27.15 of uit deze zip.
+WijkBrein leert nu ook van voorbeelden die het net goed indeelde, tot het
+onderwerp duidelijk voorligt. De controlevraag over goud en reële rente
+ging over de dollar. Dat is nu een vraag over de reële rente.
+De teksten over het dagverlies en over sluiten voor nieuws en weekend
+passen nu bij EA 2.19.
+
+NIEUW · EA 2.19: DAGVERLIES, NIEUWS EN WEEKEND
+De EA telt bij het dagverlies nu ook het open verlies van alle posities mee.
+Het verlies wordt gemeten tegen het saldo bij het begin van de dag.
+De dag begint om middernacht in Praag, net als bij FTMO (DagVanafPraag).
+Een nieuwe order wordt geweigerd als het dagresultaat plus het risico
+van die order de DayLossLimitPct zou raken. Het kantoor rekent hetzelfde.
+
+Onder Bescherming open posities staan drie nieuwe instellingen. Ze staan
+standaard uit (0) en werken alleen met AlleenMeekijken = false.
+* SluitBijDagverliesPct: sluit posities en orders met deze Magic zodra het
+  dagverlies dit percentage bereikt. Daarna geen nieuwe orders tot de
+  volgende dag. Kies dit lager dan de grens van je propfirm, bijvoorbeeld 4.
+* SluitVoorNieuwsMin: sluit posities zoveel minuten voor belangrijk nieuws
+  voor de valuta van dat symbool (MT5-economische kalender, hoge impact).
+  Nieuwe orders voor dat symbool worden dan ook geweigerd. Bijvoorbeeld 5.
+  De MT5-kalender is niet dezelfde lijst als die van FTMO. Controleer zelf.
+* SluitVoorWeekendMin: sluit posities zoveel minuten voor vrijdag 17.00 in
+  New York. Crypto blijft open. Tot zondag 17.00 geen nieuwe orders.
+  Feestdagen en afwijkende sluitingstijden worden niet herkend.
+Handmatig geplaatste posities (een andere Magic) worden niet gesloten.
+Compileer met F7 in MetaEditor en test eerst op een demo. Deze EA-versie
+is niet in MetaEditor gecompileerd tijdens het maken van deze update.
+
+NIEUW · BACKTEST NA HET VASTLEGGEN
+Zes momenten en Voorzichtig zijn afgestemd op koersen t/m 7 december 2026.
+De backtest toont nu apart de pogingen die op of na 8 december 2026
+beginnen. Die koersen waren onbekend bij het kiezen van de regels. De
+eerste volledige poging kan vanaf 6 februari 2027 worden beoordeeld.
+Valt je periode in de afstemperiode, dan zie je een waarschuwing.
+
+NIEUW · WIJKBREIN
+Het brein kent nu 14 onderwerpen in plaats van 4, waaronder candles,
+positiegrootte, nieuws, trend, steun en weerstand, drawdown en hefboom.
+Het bewaart tot 400 passages, maximaal 30 per onderwerp. Bij elke nieuwe
+passage raadt het eerst het onderwerp en leert het daarna. Die score
+(laatste 100) staat in WijkBrein als nieuwe teksten vooraf goed ingedeeld.
+
+NIEUW · CHATGPT EN CLAUDE LEREN MEE MET HET BREIN
+Kies Instellingen > Verbinding > ChatGPT of Claude, of open Kennis.
+Bij Studiehulp kies je ChatGPT (aanmelden met je abonnement) of Claude.
+Claude koppel je met een eigen API-sleutel uit de Claude Console
+(console.anthropic.com). Een Claude-abonnement kan hier niet worden gebruikt.
+Het gebruik wordt per aanvraag in de Console afgerekend. De sleutel blijft
+op deze pc in %LOCALAPPDATA%\Team-van-Wijk\claude-sleutel.json. Met
+Claude loskoppelen wordt dat bestand verwijderd. Deel de sleutel niet.
+Kies een model en daarna Iedereen laten leren via ChatGPT of Claude.
+
+Webzoeken tijdens opleidingen staat standaard aan.
+De studiehulp zoekt dan zelf bronnen op. De bronnen komen met nummers
+in het dossier. WijkBrein neemt ze bij de volgende leerronde over.
+Je ziet ze in WijkBrein als Dossier van <naam>. Bij ChatGPT is de tekst
+de samenvatting van ChatGPT bij die bron. Bij Claude is het een citaat
+uit de bron. Staat webzoeken niet open voor je account of model, dan
+schrijft de studiehulp zonder bronnen en komt er niets in het brein.
+De handelsstrategieën, de backtest en de EA gebruiken het brein niet.
+
+NIEUW · CONTROLES EN KOERSPROEF
+De grens van 90% is niet in meerdere jaren gehaald.
+Open Backtesten en klik op Bekijk de vier controles.
+Voorzichtig plant 0,65% risico en maximaal 4 ounces per $10.000.
+
+Optionele koersproef op een aparte gratis FTMO-demo in USD
+1. Gebruik alleen een demo. Laat Algo Trading in MT5 en AllowLive in de EA uit.
+2. Gebruik EA 2.19 uit deze zip. Voor de koersverbinding moet
+   AlleenMeekijken op false staan. De proef stuurt nooit orders.
+3. Open Backtesten, kies Controleer demo en daarna Start koersproef.
+4. Houd MT5, de pc en het zwarte venster open. De meting blijft op de pc.
+   De eerste 289 afgesloten M5-kaarsen dienen als aanloop. De klok start
+   daarna en loopt maximaal 60 kalenderdagen inclusief de eerste dag.
+5. Kies Controleer demo om een lopende meting te zien. Bewaar proefrapport
+   downloadt een JSON-bestand zonder rekeningnummer of inloggegevens.
+   Stop koersproef sluit alleen de fictieve meting af.
+6. Het lokale bestand staat in de MetaTrader Common Data Folder onder
+   Files/TvW/proof/paper13.json. Een nieuwe meting archiveert de vorige.
+
+De simulator meet ongeveer elke drie seconden en kan prijzen missen.
+Bij uitval of gemiste instappen is de uitkomst onvolledig. De gemeten
+MT5-demowaarde is een momentopname. Deze proef bewijst geen behaalde
+FTMO-challenge en vervangt geen test met echte demo-uitvoeringen.
+
+ZES MOMENTEN
+Open Backtesten en kies een USD-demorekening. Kies 61 starts uit 2026.
+Controleer de kosten en kies Backtest starten. Het vaste rapport gebruikt
+$10.000, $0,20 spread, $0,02 slippage per kant en $0,50 per trade.
+Bij $0,01 per punt zijn dit 20 en 2 punten. MT5-koersen kunnen afwijken.
+
+Je ziet 61 gelijkmatig verspreide startdatums van 1 januari t/m 15 oktober.
+Elke poging heeft 60 dagen voor beide fases samen. De laatste deadline
+is 13 december 2026. De koersen lopen tot 7 december. De basispogingen
+waren op 12 november al afgerond. De test met een kwartier eerder
+instappen bevat één onvolledige poging in het rapport.
+
+De regels zijn specifiek op 2026 afgestemd. Op de koersen van 2025
+lukte het maar 10 van 61 keer. Alleen simulatie, geen livehandel.
+Maximaal 0,80% gepland risico, 7 ounces per $10.000 en 5% verliesruimte.
+Koerssprongen kunnen meer kosten. De eerdere strategieën blijven beschikbaar.
+
+FASEDOEL 5%
+Kies Backtesten, een USD-demo en controleer spread, commissie en slippage.
+Kies Backtest starten. De regel Fasedoel 5% toont de versie met een grens van
+5% verlies ten opzichte van het startbedrag per fase. De eerdere versie
+houdt 7,5% aan. Beide plannen maximaal 0,80% risico per trade.
+Onder de vergelijking staan alle mogelijke startdatums samengevat en
+kun je per losse poging de gesloten trades van Fasedoel 5% bekijken.
+De proef met hogere kosten telt 50% bij spread en commissie en één punt
+per kant bij de slippage. Vul je eigen kosten in, ook als je broker
+geen spreads in de historie bewaart. Alle bedragen in USD.
+Alleen simulatie. Dit wijzigt geen live-instellingen.
+
+GOUD FASEDOEL
+Open Backtesten en kies je USD-demorekening. Controleer de handelskosten.
+Klik op Backtest starten. De eerste regel toont de nieuwe strategie.
+De standaardperiode is 60 dagen. Bij langere reeksen zie je ook losse
+pogingen van 60 dagen en tests met wekelijkse startmomenten.
+Goud Fasedoel rekent met maximaal 0,80% gepland risico en 15 hele ounces
+per $10.000. Ook deze strategie kan door een koerssprong meer verliezen.
+Ze draait alleen in de simulatie. De EA en de live-instellingen blijven gelijk.
+
+GOUD TERUGVAL
+Backtesten opent standaard op XAU/USD, FTMO 2-Step en de laatste 60
+volledige kalenderdagen. Controleer de kosten en kies Backtest starten.
+Bij USD zie je ook Goud Terugval met 0,50%, 0,75% en 0,80% gepland risico.
+We houden 0,10 procentpunt vrij tot 0,90%. Een koerssprong kan meer kosten.
+ Beide fases delen dezelfde 60 dagen.
+Alleen voor simulatie. De knop Goud volgen blijft de oude trendstrategie.
+De aparte vergelijking op rendement gebruikt nog steeds negen strategieën.
+
+BIJWERKEN VAN V27.4 T/M V27.9
+Vanaf V27.15 hoort hier EA 2.19 bij. Een draaiende EA 2.18 blijft werken,
+maar telt open verlies niet mee in het dagverlies. Installeer 2.19 zoals
+hieronder bij INSTALLEREN VAN DE EA. De strategieën werken in het Windows-kantoor. De EA geeft
+koersen door en verwerkt toegestane opdrachten. Geen telefoonupdate nodig.
+
+Maak een back-up. Kies een veilig moment buiten een actieve sessie zonder
+lopende aanvragen. Controleer je posities en orders. Stoppen sluit ze niet.
+Sluit het vorige kantoor en het bijbehorende opdrachtvenster. Pak deze zip
+volledig uit in een nieuwe map en dubbelklik op START.cmd. Gebruik hetzelfde
+browserprofiel en vernieuw met Ctrl+F5. Laat het venster open.
+
+BEIDE FASES BINNEN 30 OF 60 DAGEN
+Open Backtesten > Funded vergelijken > FTMO 2-Step. Kies XAU/USD en minimaal
+60 dagen. De tijdstest begint iedere week opnieuw en gebruikt ook de eerdere
+dagen die voor de vergelijking zijn gebruikt. De pogingen overlappen.
+Bij 10% gesloten winst op 4 of meer instapdagen begint op zijn vroegst de
+volgende handelsdag fase 2 met een nieuwe rekening. Nu is 5% nodig, ook op
+minstens 4 instapdagen. Dezelfde klok loopt door. FTMO-verwerkingstijd is
+niet meegerekend. Het extra vakje voor 0,50% geldt alleen in de tijdstest.
+De knop Testkeuze overnemen gebruikt de afzonderlijke rendementsvergelijking.
+Die keuze geeft geen garantie dat beide doelen binnen 60 dagen haalbaar zijn.
+
+GOUDTEST EN FTMO 2-STEP
+1. Open Overzicht > Live > Bekijk goudtest voor de vergelijking op openbare
+   koersen en de bronnen. Met Goud volgen kies je XAU/USD en de strategie
+   Positietraden / trendvolgen. Kies Start alleen met signalen om mee te kijken.
+   Het goudvoorbeeld kan geen automatische sessie starten. Deze selectie
+   gebruikt alleen een recente MT5-koers. Voor die koers zet je op de
+   gewenste grafiek AlleenMeekijken op false. Voor signalen mogen Algo
+   Trading en AllowLive uit blijven. Kies daarna Opnieuw controleren.
+   Voor alleen de backtest mag AlleenMeekijken gewoon op true blijven.
+2. Open Backtesten, vink Funded vergelijken aan en kies FTMO 2-Step.
+   Kies de juiste rekening en XAU/USD. Controleer startbedrag en kosten.
+   Het risico per trade in de vergelijking mag tot 0,90%.
+   Het dagverlies is 5% van het startkapitaal met het saldo om middernacht
+   in Praag als referentie. Totaalverlies is 10% vanaf het startkapitaal.
+   Bij aanraken van een grens stopt de simulatie uit voorzorg.
+3. Kies bij voorkeur een lange periode. Klik op Backtest starten. Vergelijk
+   de eerste 70% en de laatste 30% apart. De beste kandidaat uit het eerste
+   deel moet ook bij hogere kosten in het tweede deel overblijven. Anders
+   is er geen keuze. De 10% en 5% met ieder vier instapdagen worden apart
+   doorgerekend. Dit is geen bewijs dat je beide fases achter elkaar haalt.
+4. Via Overzicht > Live > Testkeuze overnemen kun je de laatste geslaagde
+   vergelijking in het geopende kantoor gebruiken. Het overnemen start
+   geen handel. Test eerst met signalen op een demo. Zelf kiezen geeft de
+   gewone instellingen weer vrij en zet automatisch handelen uit.
+5. Voor automatische uitvoering met de testkeuze zijn dezelfde rekening,
+   server en valuta vereist en een actieve, actuele bewaking onder Funded.
+   Kies ook daar FTMO 2-Step, controleer de fase, het startkapitaal en het
+   dagsaldo uit je eigen dashboard. Vernieuw oude bewaking met Grensmeting
+   vernieuwen. Doe dat na elke dagwissel. Stel de geldigheid passend in.
+   Na opnieuw opstarten is het testresultaat voor uitvoering opnieuw nodig.
+   Het risico is maximaal het laagste van de testwaarde, de normale
+   kantoorinstelling en 0,90%. Een echte uitvoering kan meer kosten.
+6. Met bewaking aan blokkeert Eva nieuwe kantoororders bij andere posities,
+   wachtende orders of een onduidelijke orderuitkomst. Controleer dan eerst
+   MT5 en vernieuw zo nodig na afloop van het verzoek de grensmeting.
+   De bewaking beheert geen rechtstreeks in MT5 geplaatste orders. De test
+   staat per kwartier één nieuwe instap per reeks toe. Bij Testkeuze overnemen
+   staat Meerdere trades per markt uit, dus één order per sessie op die markt.
+   De EA heeft ook eigen grenzen, waaronder standaard 3% DayLossLimitPct.
+   De sessie, nieuwscontrole en instellingen kunnen dus minder trades geven.
+
+LET OP BIJ FTMO
+Nieuwe goudinstappen zijn bij deze FTMO-instelling geblokkeerd vanaf vrijdag
+14.30 uur tot zondag 18.00 uur in New York. Afwijkende handelstijden, nieuws
+en feestdagen moet je zelf bekijken. Controleer ook gap trading-regels.
+Een FTMO Account Standard heeft extra beperkingen rond geselecteerde
+nieuwsberichten en langere marktpauzes. Het kantoor sluit bestaande posities
+niet voor nieuws of weekenden. EA 2.19 kan dat wel met SluitVoorNieuwsMin
+en SluitVoorWeekendMin (standaard uit). Ook een stop of winstdoel kan een
+verboden uitvoering veroorzaken. De uitkomst van deze backtest biedt geen garantie.
+Controleer https://ftmo.com/en/trading-objectives/ en je eigen overeenkomst.
+
+EERSTE INSTALLATIE
+Je hoeft in de EA geen rekeningnummer of server meer in te vullen.
+Je meldt je bij je broker aan in MetaTrader 5 (MT5). De EA gebruikt de
+rekening die daar bij de eerste verbinding actief is. Label mag leeg blijven.
+Zonder eigen naam verschijnt de naam van de broker. Je wachtwoord blijft in MT5.
+
+INSTALLEREN VAN DE EA
+1. Gebruik eerst een demorekening. Maak een back-up van het kantoor en van
+   de oude EA en noteer je risicogrenzen, Magic en SymbolMap.
+   Stop een actieve sessie en wacht tot lopende aanvragen zijn afgerond.
+   Controleer open posities en wachtende orders. Stoppen sluit ze niet.
+   Kies een moment waarop je geen EA nodig hebt voor een lopende trade.
+2. Sluit het oude kantoor en het bijbehorende opdrachtvenster. Pak de hele
+   zip uit in een nieuwe map. Gebruik Node.js 22 of hoger op je eigen
+   Windows-profiel. De telefoon hoeft geen update te krijgen.
+3. Controleer alle open MT5-vensters op een oude TvW_Bridge of TeamVanWijk.
+   Haal de oude koppeling van de grafiek die je vervangt. Plaats geen
+   tweede uitvoerende EA. Zet bij de controle op de demo Algo Trading uit.
+4. Open in MT5 Bestand > Datamap openen > MQL5 > Experts. Bewaar de oude
+   .mq5 en .ex5 buiten deze map. Kopieer de nieuwe TeamVanWijk.mq5 hierheen.
+   Open dat bestand in MetaEditor. Druk op F7 en controleer op 0 fouten.
+5. Vernieuw de Navigator in MT5 en sleep TeamVanWijk op één grafiek van de
+   gewenste rekening. Bij Invoeren zie je nu geen Login en Server meer.
+   Zie je die toch? Dan gebruik je nog een oude EA. Controleer het bestand
+   dat je zojuist hebt gecompileerd en de datamap van deze MT5-installatie.
+6. Laat voor een backtest de standaardwaarden staan. Kies OK. In MT5 lees
+   je via Ctrl+T > Experts of Team van Wijk 2.19 de rekening heeft herkend.
+7. Dubbelklik in de nieuwe map op START.cmd. Laat dit venster open. Gebruik
+   hetzelfde browserprofiel en vernieuw zo nodig met Ctrl+F5.
+   Het lokale kantoor staat op http://127.0.0.1:18764/
+
+WAT WIL JE DOEN?
+* Oefenen met oude koersen. Laat AlleenMeekijken op true staan. Kies boven
+  in het kantoor Backtesten > Rekeningen vernieuwen. Wacht bij de eerste
+  verbinding even en controleer de rekening. Voor deze test is de knop
+  Start sessie niet nodig.
+* Alleen signalen bekijken. Kies Overzicht > Live > Start alleen met signalen.
+  Deze sessie plaatst geen orders.
+* De koppeling voor handelsopdrachten controleren. Gebruik eerst een demo.
+  Kies alleen bij de bedoelde uitvoerende EA onder Invoeren de instelling
+  AlleenMeekijken = false. Laat AllowLive op false en Algo Trading uit voor
+  de controle. Kies na 10 seconden Overzicht > Live > Opnieuw controleren.
+  Bij 'Rekening herkend' ontvangt het kantoor de gegevens. Handelsrechten
+  staan los van de automatische herkenning. Doe dit op maximaal één MT5
+  per Windows-profiel. Op extra MT5-installaties blijft AlleenMeekijken aan.
+* Automatisch traden kan echte orders plaatsen als de vereiste rechten en
+  toestemmingen zijn gegeven. Controleer altijd de rekening, server,
+  risicogrenzen en openstaande orders voordat je een sessie start.
+
+REKENING WISSELEN
+De EA bewaart het rekeningnummer, de server en het rekeningtype in de lokale
+MT5-datamap (MQL5/Files/TeamVanWijk-rekening.txt). Een andere rekening wordt
+geblokkeerd, ook als het rekeningnummer gelijk is. Elke start van de EA geeft
+de handelsverbinding een nieuw kenmerk. Oude opdrachten worden geweigerd.
+Reeds geplaatste orders en posities bij de broker blijven bestaan.
+
+Wil je bewust wisselen? Stop eerst je sessie. Controleer de open posities en
+wachtende orders. Zorg dat MT5 verbonden is en wacht op de melding van de EA
+bij Experts. Verwijder dan TeamVanWijk van de grafiek. Meld je in MT5 aan op
+de gewenste rekening, plaats de EA opnieuw en controleer de rekening.
+Gebruik per gelijktijdige rekening een eigen MT5-installatie met eigen datamap.
+
+BIJ PROBLEMEN
+* De servernaam ontbreekt. Mogelijk draait de oude TvW_Bridge uit V25 nog
+  op een andere grafiek. Controleer ook andere MT5-installaties. Vervang
+  zowel de computermap als de EA. Gebruik het bestand uit deze zip.
+* Geen gegevens. Controleer de verbinding met de broker en open in MT5
+  Ctrl+T > Experts. Bij AlleenMeekijken is de verbinding voor orders uit.
+* De melding over versie 2.16 blijft staan. Sluit het oude kantoorvenster
+  en start de nieuwe START.cmd. Ververs met Ctrl+F5. De titel van het
+  browsertabblad moet V27.20 bevatten.
+* Deel geen wachtwoorden, sleutels of rekeningnummers.
+
+VASTE GRAFIEKLIMIET
+Klik op Backtesten > MT5 starten. De eerste keer kies je terminal64.exe.
+Controleer de installatie en bevestig in Windows. De volgende keer wordt
+dezelfde installatie voorgesteld. Kies Nee om een andere te kiezen.
+MT5 krijgt via deze knop automatisch [Charts] MaxBars=1000000 mee.
+Een eerdere keuze van 250.000 of 500.000 wordt genegeerd.
+Kies na de start Rekeningen vernieuwen. EA 2.19 meldt de actuele limiet.
+
+Een al draaiende terminal wordt niet afgesloten of gewijzigd. Sluit hem zelf
+op een veilig moment. Bij herstart kunnen actieve EA's hervatten. De gewone
+MT5-snelkoppeling gebruikt de normale instellingen. Deze functie vereist een
+standaardinstallatie met geldig ondertekend MetaQuotes-programma en Windows
+PowerShell. Geen portable MT5. De Windows-start is hier niet op MT5 getest.
+De limiet is geen garantie dat de broker alle historische candles levert.
+
+BACKTESTEN
+Klik bovenaan op Backtesten of ga naar http://127.0.0.1:18764/backtest
+Kies de rekening, het symbool, een strategie en een periode. Begin met 30 dagen.
+Kies Alle strategieën vergelijken voor negen reeksen plus een gecombineerde.
+Gebruik minstens zeven volledige UTC-dagen en hoogstens 10 jaar (3660
+dagen), tot gisteren. Langer dan 700 dagen haalt het kantoor in delen op.
+Geef de werkelijke kosten van jouw broker op. De vaste commissie is een bedrag
+per complete trade in rekeningvaluta. De slippage is in MT5-punten per kant.
+Een spread van 0 kiest de laatst afgesloten M5-spread uit de historie.
+Controleer of de symbolen werkelijk de verwachte brokerinstrumenten zijn.
+
+De EA exporteert M5, M15, H1, H4 en D1 apart, inclusief een aanloop voor de
+indicatoren. V27 gebruikt tijdelijke bestanden in Common/Files/TvWTests.
+Een eerste download kan tijd kosten en MT5 vertragen. Test buiten handelssessies.
+Bij ontbrekende historie: laad het symbool en de perioden in MT5, kies een
+kortere periode of controleer Extra > Opties > Grafieken > Max. bars in chart.
+Voor twee jaar M5 kan meer dan 210.000 candles nodig zijn, voor tien jaar
+goud ongeveer 720.000 en voor tien jaar crypto ruim 1 miljoen.
+Herstart zo nodig MT5 na het aanpassen van de grafieklimiet.
+De broker bepaalt het aanbod.
+Een beperkt historievenster kan ook gevolgen hebben voor de instelperiode.
+
+De eerste 70% van de dagen is voor vergelijking. De resterende dagen staan
+onder Validatie en beginnen met hetzelfde startkapitaal, zonder open posities.
+Klik op een strategie en daarna op een transactie voor de grafiek.
+Laatste test toont alleen de laatste aanvraag zolang dit kantoor draait.
+Een nieuwe test vervangt het vorige resultaat. Geen automatische optimalisatie
+of wijziging van de live strategie. Gebruik de validatie niet opnieuw als
+selectieperiode zonder een nieuwe, onafhankelijke periode te reserveren.
+
+GRENZEN
+Simulatie op M5 en afgesloten hogere candles, met één positie per reeks.
+Het koersmodel veronderstelt biedprijzen, een theoretische positiegrootte en
+stop vóór doel als beide binnen dezelfde candle liggen. Geen tickreconstructie,
+swap, brokerafronding, margintoets, AI, historische nieuwskalender of leerpauzes.
+De huidige broker-offset kan rond zomertijd een uur verschil geven.
+Nieuws, carry, correlatie en grid ontbreken als uitvoerbare strategie.
+Mean reversion kan nu bij een neutrale uurtrend meedoen als die expliciet
+gekozen is of tijdens de vergelijking. Nul trades is geen winst.
+In de gewone test telt het dagsaldo om 00.00 UTC voor de daggrens. Bij de
+funded vergelijking kies je een tijdzone. De totaalgrens blijft vast.
+Drawdown wordt gemeten vanaf de hoogste gerealiseerde balans, met de ongunstige
+prijs binnen de candle tot de stop. Na een geraakte limiet stopt die reeks.
+Geen volledige toets aan propfirmregels. Historische uitkomsten zijn onzeker.
+
+De testfunctie kan geen orders plaatsen. De afzonderlijke handelsfuncties
+hebben hun eigen risico's. Gebruik eerst een demo.
+Getest met openbare koersen en een nagebootste MT5-koppeling. MetaEditor, Windows, Android
+en werkelijke brokerdata moeten op de eigen apparaten worden gecontroleerd.

@@ -1,0 +1,75 @@
+ const key=[y,cost,lag].join('/')
+ if(feed==='oud')primary.set(key,list)
+ const high=cost==='high'&&!lag
+ function run(name,seq){
+ let first=0,net=0,peak=0,fail=0
+ const states=[]
+ for(let n=0;n<61;n++){
+ const t=from+Math.round(n*((to-from)/D-90)/60)*D,q=test(bars,seq,t,m,cost)
+ let cash=10000
+ for(const j of q.journal){
+ assert(j.end<t+90*D&&j.risk<=cash*.008+1e-6)
+ peak=Math.max(peak,j.risk*100/cash)
+ cash+=j.net
+ if(j.end===q.first)cash=10000
+ }
+ first+=+!!(q.first&&!q.invalid);fail+=+!!q.breach
+ states.push(q.invalid?'?':q.pass?'1':'0')
+ }
+ if(!name)return states
+ for(let t=from;t<to;){
+ const q=test(bars,seq,t,m,cost)
+ if(q.invalid){net='';break}
+ net+=q.journal.reduce((v,j)=>v+j.net,0)
+ t=q.pass||q.breach||q.internal?(q.journal.at(-1).exitDay+1)*D:t+90*D
+ }
+ console.log([feed,y,cost,lag*5,name,first,states.filter(v=>v==='1').length,states.filter(v=>v==='?').length,peak.toFixed(5),fail,net===''?'':Math.round(net),states.join('')].join(';'))
+ return states
+ }
+ const baseline=run('VierLos',list)
+ if(feed==='mt'&&high){
+ const times=new Map()
+ for(let i=0;i<bars.length;i++)if(bars[i].t>=from&&bars[i].t<to)times.set(bars[i].t,i)
+ const fix=x=>({...x,i:times.get(x.t),invalid:x.invalid||!times.has(x.t)})
+ const old=primary.get(key).map(x=>({...fix(x),check:fix(x.check),alternatief:fix(x.alternatief)}))
+ run('OudPlan',old)
+ const lookup=a=>new Map(a.map(x=>[iso(x.t),x]))
+ const [map,prev]=[lookup(list),lookup(old)]
+ assert(map.size===list.length&&prev.size===old.length)
+ for(const fase of ['A','B']){
+ const mixed=list.map(x=>{
+ const z=prev.get(iso(x.t))
+ if(!z)return x
+ return fase==='A'?{...z,alternatief:x.alternatief}:{...x,alternatief:z.alternatief}
+ })
+ run('Wissel'+fase,mixed)
+ }
+ if(y===2025){
+ const result=['Dag;MTmin;OudMin;MTdir;OudDir;MTminB;OudMinB;MTdirB;OudDirB;Extra;Verloren;Gaten']
+ const fmt=x=>x?[x.t%D/60000,x.dir,x.alternatief.t%D/60000,x.alternatief.dir]:['','','','']
+ for(const day of [...new Set([...map.keys(),...prev.keys()])].sort()){
+ const x=map.get(day),z=prev.get(day)
+ const v=list.filter(u=>u!==x)
+ if(z)v.push(z)
+ const st=run('',v.sort((a,b)=>a.t-b.t))
+ const [a,b]=[fmt(x),fmt(z)]
+ result.push([day,...a.flatMap((f,i)=>[f,b[i]]),st.filter((s,i)=>s==='1'&&baseline[i]==='0').length,st.filter((s,i)=>s==='0'&&baseline[i]==='1').length,st.filter(s=>s==='?').length].join(';'))
+ }
+ fs.writeFileSync('dagen.csv',result.join('\n')+'\n')
+ }}
+ for(const name of ['BevestigA','BevestigB','BevestigAB','WachtAB','DubbelAB','VlakAB']){
+ function act(x,phase){
+ if(!name.endsWith('AB')&&!name.endsWith(phase)||!x.dir||x.invalid)return x
+ const i=x.i-lag
+ if(bars[i-6]?.t!==bars[i].t-6*B)return x
+ const edge=x.dir*(bars[i-1].c-bars[i-6].o)
+ if((name==='VlakAB'?Math.abs(edge):edge)>=(name==='DubbelAB'?.72:.36))return x
+ const dir=name==='WachtAB'||x.dir*(bars[i].c-bars[i].o)>0?x.dir:0
+ return {...x,t:x.t+B,i:x.i+1,dir,invalid:bars[x.i+1]?.t!==x.t+B}
+ }
+ run(name,list.map(x=>({...act(x,'A'),check:act(x.check,'A'),alternatief:act(x.alternatief,'B')})))
+ }
+ }
+ }
+ }
+}

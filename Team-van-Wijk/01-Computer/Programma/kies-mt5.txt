@@ -1,0 +1,35 @@
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+$saved = Join-Path ([IO.Path]::GetDirectoryName($env:TVW_CHARTS)) 'terminal.txt'
+$exe = ''
+if (Test-Path -LiteralPath $saved -PathType Leaf) {
+ $exe = [IO.File]::ReadAllText($saved).Trim()
+}
+if ($exe -notmatch '^[A-Za-z]:\\' -or -not (Test-Path -LiteralPath $exe -PathType Leaf)) {
+ $exe = ''
+}
+if ($exe) {
+ $question = "Deze installatie gebruiken? Kies Nee om een andere te kiezen." + [Environment]::NewLine + $exe + [Environment]::NewLine + "Start met 1.000.000 candles. Eerder actieve EA's kunnen weer starten."
+ $answer = [Windows.Forms.MessageBox]::Show($question,'Team van Wijk','YesNoCancel','Question','Button3')
+ if ($answer -eq 'Cancel') { Write-Output 'cancel'; exit }
+ if ($answer -eq 'No') { $exe = '' }
+}
+$choose = -not $exe
+if ($choose) {
+ $picker = New-Object System.Windows.Forms.OpenFileDialog
+ $picker.Title = "Kies MetaTrader 5 - 1.000.000 candles"
+ $picker.InitialDirectory = $env:ProgramFiles
+ $picker.Filter = 'MetaTrader 5|terminal64.exe'
+ $picker.CheckFileExists = $true
+ if ($picker.ShowDialog() -ne 'OK') { Write-Output 'cancel'; exit }
+ $exe = $picker.FileName
+}
+if ([IO.Path]::GetFileName($exe) -ne 'terminal64.exe' -or $exe.StartsWith('\\')) { Write-Output 'invalid'; exit }
+$signature = Get-AuthenticodeSignature -LiteralPath $exe
+if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'MetaQuotes') { Write-Output 'invalid'; exit }
+if (Get-Process -Name terminal64 -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }) { Write-Output 'running'; exit }
+$message = "Start deze MT5 met $env:TVW_BARS bars per grafiek? Start alleen buiten een handelssessie. Eerder actieve EA's kunnen weer starten." + [Environment]::NewLine + $exe
+if ($choose -and ([Windows.Forms.MessageBox]::Show($message,'Team van Wijk','YesNo','Question','Button2') -ne 'Yes')) { Write-Output 'cancel'; exit }
+Start-Process -FilePath $exe -WorkingDirectory ([IO.Path]::GetDirectoryName($exe)) -ArgumentList ('/config:"' + $env:TVW_CHARTS + '"')
+if ($choose) { [IO.File]::WriteAllText($saved,$exe) }
+Write-Output 'sent'
