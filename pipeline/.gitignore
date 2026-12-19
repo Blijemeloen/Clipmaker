@@ -1,7 +1,0 @@
-# Lokale venv, downloads, tussenbestanden en gemaakte clips
-.venv/
-work/
-output/
-__pycache__/
-*.pyc
-.pytest_cache/
