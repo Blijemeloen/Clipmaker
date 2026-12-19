@@ -1,0 +1,9 @@
+ if(rule==='VierLos')reference=list
+ const changed=[]
+ for(let i=0;i<list.length;i++){
+ const a=list[i],z=reference[i]
+ if(a.basis===z.basis&&a.t===z.t)continue
+ if(rule==='AlleenA')list[i]={...a,alternatief:z.alternatief}
+ if(rule==='AlleenB')list[i]={...z,alternatief:a.alternatief}
+ changed.push(i)
+ }

@@ -1,3 +1,9 @@
+# Ronde 2889 · controle van de openingsuitbraak
+
+De fase 2-variant AlleenB verbetert 2025 van 17 naar 25 van 61. De volledige winst hangt af van 21 oktober. In vaste perioden zonder overlap blijft de score 8 van 14 complete blokken. VierLos blijft de vergelijkingsbasis.
+
+[Methode en resultaten](03-Onderzoek/lab2889/) · [Invloed per datum](03-Onderzoek/lab2889/invloed.csv)
+
 # Ronde 2888 · gevoeligheid voor één handelsdag
 
 De stijging van 17 naar 29 geslaagde starts in 2025 bij variant Onder komt volledig door 15 september. In 2023 en 2026 daalt het aantal successen. VierLos blijft de vergelijkingsbasis. De volgende controle beoordeelt unieke handelsdagen en niet-overlappende periodes.

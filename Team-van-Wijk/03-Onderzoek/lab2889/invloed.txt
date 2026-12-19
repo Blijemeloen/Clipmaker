@@ -1,0 +1,7 @@
+ if(feed==='mt'&&cost==='high'&&!lag){
+ for(const i of changed){
+ const tmp=list.slice()
+ tmp[i]=reference[i]
+ const res=states.map((_,n)=>status(order(from+Math.round(n*((to-from)/D-90)/60)*D,tmp)))
+ events.push([rule,iso(list[i].t),res.join('')])
+ }}
