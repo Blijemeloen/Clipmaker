@@ -1,3 +1,9 @@
+# Ronde 2892 · sluitingstijden
+
+Geen van de 21 varianten geeft een consistente verbetering. Bij sluiting om 20.00 UTC komen er twee successen bij op vergelijkbare starts met hogere kosten, maar bij normale kosten vallen er drie weg. De EA blijft ongewijzigd.
+
+[Methode en resultaten](03-Onderzoek/lab2892/) · [Langere sessies](03-Onderzoek/lab2892/derde.csv)
+
 # Ronde 2891 · eerder uitstappen in fase 1
 
 De 14 nieuwe regels geven geen consistente verbetering. De schijnbare vooruitgang in 2023 bij variant Groot komt uitsluitend uit starts met ontbrekende referentieresultaten. De EA blijft ongewijzigd.

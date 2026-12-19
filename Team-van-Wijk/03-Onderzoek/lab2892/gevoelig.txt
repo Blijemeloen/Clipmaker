@@ -1,0 +1,13 @@
+ if(feed==='mt'&&cost==='high'&&!lag&&rule!=='VierLos'){
+ const dates=[...p.collect]
+ p.collect=null
+ for(const day of dates){
+ p.omit=day
+ const restored=states.map((s,n)=>{
+ const t=from+Math.round(n*((to-from)/D-90)/60)*D
+ return t<=day&&day<t+90*D?status(order(t)):s
+ })
+ if(restored.join('')!==states.join(''))events.push([rule,iso(day),states.join(''),restored.join('')])
+ }
+ p.omit=null
+ }

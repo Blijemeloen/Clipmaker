@@ -1,0 +1,5 @@
+   if(p.session!=='VierLos'&&b.t+bar===d*day+(p.session==='Vroeger'?840:960)*60000){
+    const negative=closeNet<0
+    const exit=p.session==='Winst'?closeNet>0:p.session==='Inleveren'?peakNet>0&&closeNet<peakNet/2:p.session==='Zwak'?negative&&peakNet<risk:p.session==='FaseB'?negative&&x.phase===1:negative
+    if(exit)expiry=Math.min(expiry,b.t+bar+(p.session==='Later'?bar:0))
+   }

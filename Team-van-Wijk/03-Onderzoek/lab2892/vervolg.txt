@@ -1,0 +1,1 @@
+Tweede proef. Om 16.00 UTC na het slot van 15.55 in beide fasen alleen sluiten bij nettoverlies, winst, minder dan de helft van de hoogste nettoslotwinst, of verlies zonder eerdere slotwinst van 1R. Controle bij 14.00, vijf minuten vertraagd en uitsluitend in fase 2. Standaard stop, doel en eerder geplande sluiting blijven gelden. Geen optimalisatie per jaar.
