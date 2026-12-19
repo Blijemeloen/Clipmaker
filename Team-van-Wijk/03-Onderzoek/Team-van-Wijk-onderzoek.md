@@ -357,3 +357,6 @@ Ronde 2885 zelfde commando's en controles als 2884, VierLos exact gereproduceerd
 
 ### 2886 — VierLos aangepast aan de MT5-kwartierexport
 Zie lab2886/README.md. Geen M5 op de prijsbranch. Geen vervanging voor ronde 2884. Gelijke startdatums bij high, MT5 0/46, 5/49, 21/61 en 45/61 volledig beoordeelde starts. 27 onvolledig. Fase 1 bij complete simulaties 12/16/39/54. 2026 bij verschoven startrooster t/m 18 december 44/61. Vergelijk bij ontvangst van echte M5 met ongewijzigd VierLos, controleer brokertijd en gaten. Geen live of demo.
+
+### 2887 — Oorspronkelijke VierLos op MT5 M5
+Zie lab2887/README.md. Exacte controle oude VierLos op 244 starts bij high 25/44/33/52. Nieuwe MT5-prijzen met dezelfde startdatums 16/48, 33/50, 17/61, 50/58 van de volledig beoordeelbare starts, 27 onvolledig. Op de 217 gezamenlijke starts 116 versus 130. Alleen 2026 met verschoven rooster tot 18 december 47/56 compleet, 5 onvolledig. Hogere kosten 2023 bij herstarts -478 USD. Doel niet gehaald. Onderzoek eerst verschil 2025 bij gelijke startdatum en vergelijk richting, timing, spread en prijsverschillen per order. Geen demo of live.

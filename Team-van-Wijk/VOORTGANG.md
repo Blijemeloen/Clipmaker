@@ -1,3 +1,9 @@
+# Ronde 2887 · VierLos op MT5 M5
+
+De nieuwe vijfminutenexport geeft 116 geslaagde starts op 217 volledig beoordeelbare pogingen, tegen 130 op de oude reeks voor dezelfde starts. Er zijn 27 onvolledige pogingen. Onderzoek vooral het verschil in 2025. De EA blijft ongewijzigd.
+
+[Methode en bronbestand](03-Onderzoek/lab2887/) · [Resultaten](03-Onderzoek/lab2887/resultaat.csv) · [Per start](03-Onderzoek/lab2887/starts.csv)
+
 # Ronde 2886 · MT5-kwartierexport
 
 De aangeleverde goudprijzen bevatten M15, M30 en H1. De aangepaste M15-versie van VierLos haalt bij hogere kosten beide fasen bij 71 van 217 beoordeelbare starts. Bij 27 andere starts ontbreken koersen tijdens een order. Voor een exacte hertest van de M5-strategie is de vijfminutenexport nodig.
