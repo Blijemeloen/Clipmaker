@@ -1,3 +1,9 @@
+# Ronde 2886 · MT5-kwartierexport
+
+De aangeleverde goudprijzen bevatten M15, M30 en H1. De aangepaste M15-versie van VierLos haalt bij hogere kosten beide fasen bij 71 van 217 beoordeelbare starts. Bij 27 andere starts ontbreken koersen tijdens een order. Voor een exacte hertest van de M5-strategie is de vijfminutenexport nodig.
+
+[Onderzoek en methode](03-Onderzoek/lab2886/) · [Resultaten](03-Onderzoek/lab2886/resultaat.csv) · [Per start](03-Onderzoek/lab2886/starts.csv)
+
 # Team van Wijk · fase 2 in onderzoek
 
 ## Rondes 2883 en 2884
