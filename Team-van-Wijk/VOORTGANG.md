@@ -1,3 +1,9 @@
+# Ronde 2891 · eerder uitstappen in fase 1
+
+De 14 nieuwe regels geven geen consistente verbetering. De schijnbare vooruitgang in 2023 bij variant Groot komt uitsluitend uit starts met ontbrekende referentieresultaten. De EA blijft ongewijzigd.
+
+[Methode en resultaten](03-Onderzoek/lab2891/) · [Bewegingstest](03-Onderzoek/lab2891/tweede.csv)
+
 # Ronde 2890 · winst beschermen bij achterstand
 
 In 2025 haalt Achter 26 in plaats van 17 starts. Zonder de aanpassing op één dag blijven 20 successen over. De vaste blokken verbeteren niet. In 2023 blijven de opeenvolgende herstarts verliesgevend. Geen wijziging in de EA.

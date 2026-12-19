@@ -1,0 +1,14 @@
+   if(!x.phase&&p.borg!=='VierLos'&&!checked){
+    const delta=b.c-(j===x.i?open:prev.c)
+    sumSq+=delta*delta
+    const limit=dist*(p.borg==='Klein'?.75:p.borg==='Groot'?1.25:1)
+    if(sumSq>=limit*limit){
+     checked=true
+     const ok=(p.borg==='Terug'?peakNet>=.5*risk:peakNet<.5*risk)
+     if(ok&&closeNet<0&&(p.borg!=='Rustig'||x.q60===true)){
+      if(p.borg==='HalveStop'){
+       if(closeNet>-.5*risk)stop=Math.max(stop,(-.5*risk+fee)/size+slip+carry)
+      }else expiry=Math.min(expiry,b.t+bar+(p.borg==='Later'?bar:0))
+     }
+    }
+   }

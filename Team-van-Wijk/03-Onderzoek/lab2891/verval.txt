@@ -1,0 +1,7 @@
+   if(!x.phase&&p.borg!=='VierLos'){
+    const minutes=p.borg==='Kort'?30:p.borg==='Lang'?90:60
+    const quiet=p.borg==='Minimum'?dist<=2.5:p.borg==='Altijd'?true:p.borg==='Druk'?x.q60===false:x.q60===true
+    if(quiet&&b.t+bar-x.t===minutes*60000&&closeNet<0&&peakNet<.5*risk){
+     expiry=Math.min(expiry,b.t+bar+(p.borg==='Later'?bar:0))
+    }
+   }
