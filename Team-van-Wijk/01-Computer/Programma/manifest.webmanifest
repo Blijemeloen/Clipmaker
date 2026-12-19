@@ -1,0 +1,10 @@
+{
+  "name": "Tradingkantoor · Team van Wijk",
+  "short_name": "Team van Wijk",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10161D",
+  "theme_color": "#10161D",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

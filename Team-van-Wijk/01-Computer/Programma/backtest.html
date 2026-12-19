@@ -1,0 +1,545 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Backtesten · Team van Wijk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#edf3f5;font:15px/1.5 system-ui,sans-serif;--mint:#65e5ac;--muted:#a6b5c5;--line:#2a3541}main,header>div{max-width:1180px;margin:auto;padding:20px}header{border-bottom:1px solid var(--line);background:#10171e}header>div,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong{font-size:17px}small,.hint,p,label,summary{color:var(--muted)}small{display:block;font-size:10px;letter-spacing:2px}h1{font-size:clamp(28px,5vw,39px);letter-spacing:-1.3px;margin:12px 0 0}h2{font-size:19px;margin:0 0 12px}p{margin:6px 0 16px}.tag{color:var(--mint);background:#182e29;padding:6px 11px;border-radius:20px;font-size:12px;margin-left:auto}section{border:1px solid var(--line);border-radius:18px;background:#131a22;padding:20px;margin:15px 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.wide{grid-column:span 2}input,select,button{font:inherit;color:inherit;min-width:0;background:#0e151c;border:1px solid #344250;padding:11px;border-radius:10px}input,select{margin-top:5px;width:100%;color:#edf3f5;color-scheme:dark}button,summary{cursor:pointer}button{background:#19222c;color:var(--mint);font-weight:600}button.primary,button.on{color:#0b221c;background:var(--mint);border-color:transparent}button:disabled{opacity:.5}label,summary,.hint{font-size:13px}summary{padding:9px 0}details p{font-size:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}td,th{padding:12px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}tbody tr[data-run]{cursor:pointer}tbody tr:hover,.active{background:#1b3030}.good,#status{color:var(--mint)}.bad{color:#ff9e96}#status{padding:12px 0;overflow-wrap:anywhere}#status.bad{color:#ff9e96}b.metric{display:block;font-size:20px}canvas{width:100%;height:195px;display:block;margin:10px 0}#detail p{font-size:14px}#detail summary{color:#edf3f5;font-size:14px;border-bottom:1px solid var(--line)}@media(max-width:700px){main,header>div{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}section{padding:14px}.tag{font-size:11px}input,select{font-size:14px;padding:9px}td,th{padding:10px 7px}.row{gap:7px}}
+
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#fundedPanel,#fundedSummary{padding:16px;border:1px solid #345649;border-radius:13px;background:#10221f;margin-bottom:18px}
+#fundedPanel{padding:0;background:#111c24;border-color:#334653}
+#fundedPanel.enabled{background:#10221f;border-color:#345649}
+.fundedToggle{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer}
+.fundedToggle strong{color:#edf3f5;display:block;font-size:16px}
+#funded{accent-color:var(--mint);width:20px;height:20px;flex-shrink:0;cursor:pointer;margin:0}
+#fundedSettings{margin:0 16px;padding:12px 0;border-top:1px solid #345649}
+#fundedSettings p,#fundedSummary p{margin:5px 0 9px;font-size:14px;color:#c0ced4}
+.profile{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-bottom:12px}
+.zone{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;color:#d4ede6;font-weight:600}
+.zone select{width:auto;margin:0}
+#fundedPanel details,#fundedSummary details{font-size:14px;color:#c0ced4}
+#fundedPanel summary,#fundedSummary summary{color:var(--mint);font-weight:600}
+#fundedPanel ol,#fundedSummary ul{padding-left:22px;margin:0 0 9px}
+#fundedPanel li+li,#fundedSummary li+li{margin-top:5px}
+#form select:disabled,#form input[type=number]:disabled{color:#bccacb;opacity:1;background:#141f23}
+#fundedSummary{overflow-wrap:anywhere;margin-top:18px}
+#fundedSummary.review{background:#261f19;border-color:#5f4931}
+#fundedSummary small{color:var(--mint);font-weight:700;letter-spacing:1.6px}
+#fundedSummary.review small{color:#fac983}
+#fundedSummary h3{margin:.25em 0;line-height:1.3;font-size:20px}
+#fundedSummary .next{color:var(--mint);margin:10px 0 0}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.checks>div{background:#0d141a;border-radius:10px;padding:12px;font-variant-numeric:tabular-nums}
+.checks b{font-size:14px}
+.checks strong{display:block;font-size:22px;margin:3px 0}
+.checks span{display:block;font-size:13px;color:#bccad4}.checks span.bad{color:#ff9e96}
+.checks .goal{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:13px}
+.checks .goal.reached{color:var(--mint)}
+#title,#meta,#ranking,#detail,#barsInfo{overflow-wrap:anywhere}
+#meta,#ranking{font-size:14px}
+#rows .grade{display:block;max-width:275px;white-space:normal;margin-top:6px}
+#rows button{white-space:normal;max-width:275px;text-align:left}
+#results .scroll{overscroll-behavior-x:contain}
+@media(max-width:700px){
+ .checks{grid-template-columns:1fr;gap:8px}
+ .checks>div{display:grid;grid-template-columns:auto auto;align-items:center;gap:2px 6px;padding:8px 11px}
+ .checks strong{font-size:17px;text-align:right}
+ .checks span{grid-column:span 2;font-size:12px}
+ #fundedSummary{padding:12px}
+ #fundedSettings{margin:0 12px}
+ .fundedToggle{padding:11px 12px;align-items:flex-start}
+ #funded{margin-top:2px}
+ .zone,.zone select{width:100%}
+ #rows .grade,#rows button{max-width:175px}
+ #rows button{font-size:13px;padding:9px}
+ .grid>label{min-width:0}
+ #form input[type=date]{max-width:100%;padding-inline:6px}
+ #detail .metric{font-size:17px}
+}
+</style>
+<header><div><svg width="40" height="40" viewBox="0 0 44 44"><rect width="44" height="44" rx="11" fill="#65e5ac"/><path transform="translate(4 4)" d="m5 11 7 16 6-12 5 9 8-17h-6l-3 8-5-9-5 12-3-7z" fill="#10372c"/></svg><strong>Team van Wijk<small>TRADING OPERATIONS</small></strong><span class="tag">V27.33 · Simulatie</span></div></header>
+<main><h1>Backtesten</h1><p>Vergelijk strategieën op historische MT5-koersen. Er worden geen orders geplaatst.</p>
+<section id="paperPanel"><h2>Proef met nieuwe koersen</h2>
+<p>Voorzichtig · 0,65% gepland risico · maximaal 4 ounces per $10.000. Deze proef volgt nieuwe goudkoersen van een FTMO-demo en rekent met fictieve posities. Ze plaatst geen orders. Een echte FTMO-demotest blijft apart nodig.</p>
+<details><summary>Instellen op de pc</summary><p>Gebruik alleen een gratis FTMO-demo in USD. Houd Algo Trading en AllowLive uit. Kies in EA 2.20 AlleenMeekijken = false zodat de koersen naar het kantoor gaan. Houd MT5, de pc en het kantoor aan. Eerst verzamelt de proef 289 afgesloten vijfminutenkaarsen. Dat duurt ongeveer een handelsdag. Daarna gaat de klok lopen.</p>
+<p>De meting gebruikt actuele bied- en laatprijzen, $0,03 prijsafwijking per kant en $0,75 commissie per fictieve trade. De EA vernieuwt de kaarsen per minuut. Een instap mag maximaal 75 seconden later volgen. Meetgaten of gemiste instappen kunnen de uitkomst vertekenen. De meting blijft lokaal op de pc en loopt door zolang het kantoor draait.</p></details>
+<p id="paperState" role="status">Nog geen meting opgevraagd.</p>
+<div class="row"><button id="paperRead" type="button">Controleer demo</button><button type="button" id="paperStart" disabled>Start koersproef</button><button type="button" id="paperStop" disabled>Stop koersproef</button><button id="paperExport" type="button" disabled>Bewaar proefrapport</button><a href="/goudtest" target="_blank" rel="noopener" style="color:#78edc0">Bekijk de vier controles</a></div>
+<div id="paperStats"></div></section>
+<section><div class="row" id="startRow"  style="margin-bottom:14px"><button type="button" id="startMT">MT5 starten</button><span class="hint">Via deze knop geldt automatisch 1.000.000 candles per grafiek.</span></div><form id="form">
+<div style="background:#11342d;padding:18px;border-radius:14px;margin-bottom:16px;color:#edfff8"><strong>Zes momenten · 61 verspreide starts</strong><p>Beide FTMO-fases samen binnen 60 dagen. De nieuwste 61 starts gebruiken de laatste 120 volledige kalenderdagen. Vergelijk ook 61 starts verspreid over het jaar. De nieuwe strategie is op deze koersen afgestemd. Ze presteert veel slechter in eerdere jaren. Alleen simulatie op een USD-rekening. Maximaal 0,80% gepland risico en 7 ounces per $10.000.</p><div class="row"><button id="fixed61" type="button">61 starts uit 2026</button><button id="test61" type="button">Nieuwste 61 starts</button><button type="button" id="year61">61 verspreid over dit jaar</button><button id="gold60" type="button">Laatste 60 dagen instellen</button><a href="/goudtest" target="_blank" rel="noopener" style="color:#78edc0">Bekijk de meerjarentest</a></div></div>
+<div id="fundedPanel">
+<label class="fundedToggle"><input id="funded" type="checkbox" aria-controls="fundedSettings" aria-labelledby="fundedLabel"><span><strong id="fundedLabel">Funded vergelijken</strong>Welke strategie houdt genoeg ruimte over tot je verliesgrenzen? Vergelijk negen strategieën op winst en terugval.</span></label>
+<div id="fundedSettings" hidden>
+<div class="profile">
+<label class="zone">Programma<select id="program"><option value="ftmo-2">FTMO 2-Step</option><option value="custom">Eigen regels</option></select></label>
+<label class="zone">Nieuwe handelsdag om 00.00 uur in<select id="resetZone"><option value="UTC">UTC</option><option value="Europe/Prague">Praag</option><option value="Europe/Amsterdam">Amsterdam</option><option value="America/New_York">New York</option></select></label>
+</div>
+<label class="fundedToggle" id="doubleLine"><input style="width:20px;flex-shrink:0" id="doubleTrial" type="checkbox">Alleen voor de oude strategieën in de tijdstest rekenen met 0,50% risico. De gewone vergelijking en de EA blijven ongewijzigd.</label><p id="ftmoHelp">Kies minimaal 60 dagen voor de extra test van beide fases achter elkaar. Bij FTMO 2-Step rekenen we met maximaal 5% verlies per dag en 10% in totaal. De dag begint om middernacht in Praag. Bij goud zijn er geen nieuwe instappen vanaf vrijdag 14.30 uur tot zondag 18.00 uur in New York. Afwijkende handelsuren en de FTMO-nieuwskalender zijn niet nagebootst. Een positie kan open blijven tijdens het weekend. Controleer je rekeningtype.</p>
+<p id="customHelp" hidden>Vul je eigen tijdzone en verliesgrenzen in. De totale verliesgrens blijft vast. Heeft je propfirm een grens die meebeweegt met je winst (trailing)? Dan past deze test niet bij die regel.</p>
+<p>Voor goud kies je XAU/USD. Controleer je startkapitaal, spread, commissie en slippage bij je broker. De vergelijking rekent met maximaal 0,90% risico per trade. Automatisch handelen met de testkeuze gebruikt het laagste van dit risico, je kantoorinstelling en 0,90% per trade.</p>
+<details><summary>Hoe kiest de test één strategie?</summary>
+<ol>
+<li>De eerste 70% van de dagen bepaalt de volgorde. We zoeken winst na kosten, minstens 30 trades op minstens 10 dagen en minstens 20% ruimte tot beide verliesgrenzen.</li>
+<li>De score is het rendement gedeeld door de grootste terugval. Alleen de eerste kandidaat gaat door naar de controle.</li>
+<li>De laatste 30% van de dagen dient als controle. De kandidaat moet ook daar winst en voldoende ruimte houden, met minstens 15 trades op 5 dagen of meer.</li>
+<li>De laatste controle herhaalt die 30% met 1,5 keer de spread en commissie, plus één punt extra slippage per kant. Valt de kandidaat af? Dan blijft de keuze leeg.</li>
+</ol>
+<p>Per strategie staat maximaal één positie open. De test staat per kwartier maximaal één instap toe. De daggrens is het saldo om middernacht min het dagverliesbedrag. Beide verliesbedragen zijn percentages van het oorspronkelijke startkapitaal.</p>
+</details></div></div>
+<div class="grid">
+<label class="wide">MT5-rekening<select id="account" required></select></label><label>Instrument<select id="market"></select></label><label>Startkapitaal<input type="number" id="capital" min="1" value="10000" required></label>
+<label class="wide">Strategie<select id="strategy"></select></label>
+<label>Van<input type="date" id="from" required></label><label>Tot en met<input type="date" id="to" required></label>
+<label>Risico per trade (%)<input type="number" id="risk" value="0.5" min=".01" max="2" step="any" required></label>
+<label>Dagverlies (%)<input type="number" id="daily" value="3" min="0" max="100" step="any" required></label>
+<label>Totaalverlies (%)<input type="number" id="total" value="10" min="0" max="100" step="any" required></label>
+<label>Commissie per trade<input type="number" id="fee" value="0" min="0" step="any" required></label>
+<label>Spread (punten)<input type="number" id="spread" value="0" min="0" step="any" required></label><label>Slippage per kant (punten)<input type="number" id="slip" value="0" min="0" step="any" required></label><div class="wide hint">Spread 0 gebruikt de vorige M5-spread uit MT5. Vul de commissie per volledige trade in als vast bedrag in de rekeningvaluta.<span id="regularHelp"> Bij de gewone test zet je een verliesgrens uit met 0.</span></div></div>
+<p id="barsInfo" class="hint" role="status"></p><details><summary>Testregels, datakwaliteit en beperkingen</summary><p>De eerste 70% van de kalenderdagen is de test. De resterende 30% start opnieuw met het startkapitaal. Signalen gebruiken alleen afgesloten candles. Eén positie per strategie per reeks, vanaf de M5-opening. Bij zowel stop als doel binnen één candle geldt de stop eerst. Open posities sluiten op de laatste candle van elke periode.</p><p>Test buiten een actieve handelssessie. Grote historische downloads kunnen de EA tijdelijk vertragen. Het risicomodel gebruikt een theoretische positiegrootte. Geen afronding op lots, margin, swap, historische nieuwsfilter, AI-beoordeling of pauzes uit je leerhistorie. MT5 levert brokerkoersen. De export rekent met de huidige broker-offset, waardoor historische zomertijd kan afwijken. Bij de gewone test telt het dagsaldo om 00.00 UTC voor de daggrens. Bij de funded vergelijking geldt de gekozen tijdzone en is de toegestane daling per dag een vast bedrag. De totale verliesgrens is steeds gebaseerd op het startkapitaal. De test stopt bij overschrijding op basis van de ongunstigste M5-prijs tot de stop. Drawdown vanaf hoogste gerealiseerde saldo. Dit is geen officiële propfirmtoets.</p><p>Nieuws, carry, correlatie en grid vereisen andere gegevens of regels. Mean reversion kan in V27.33 meedoen bij een expliciete keuze. Gecombineerd bekijkt de dertien prijsstrategieën samen. De Azië-uitbraken en Fase 2 snel werken alleen op XAU/USD.</p></details>
+<div class="row"><button id="go" class="primary">Backtest starten</button><button type="button" id="refresh">Rekeningen vernieuwen</button><button type="button" id="last" hidden>Laatste test</button></div></form><div role="status" id="status"></div></section>
+<div id="results" hidden><section><h2 id="title"></h2><p id="meta"></p><div id="fundedSummary" role="status" hidden></div><div class="row"><button id="test">Test · 70%</button><button id="validation">Validatie · 30%</button></div><p id="ranking"></p><div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div><p class="hint">Kies een rij voor de saldolijn en de transacties. Schuif de tabel opzij om alle kolommen te zien.</p></section><section id="detail"></section></div></main>
+<script>
+const $=id=>document.getElementById(id),day=86400000,iso=t=>new Date(t).toISOString().slice(0,10),fmt=n=>n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2}),px=n=>+n.toPrecision(8),when=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')
+let result,job,latest,phase,selected,seq=0
+const testHeaders={'X-Test-Key':'BT_ACCESS'}
+const waiting={}
+window.btReply=(n,x)=>{if(waiting[n]){waiting[n](x);delete waiting[n]}}
+async function api(o){
+ let x
+ if(window.TeamTest)x=await new Promise(resolve=>{const n=++seq;waiting[n]=resolve;TeamTest.request(n,JSON.stringify(o))})
+ else x=await (await fetch('/bt',{method:'POST',headers:{'Content-Type':'application/json',...testHeaders},body:JSON.stringify(o)})).json()
+ if(x.error)throw Error(x.error)
+ return x
+}
+let paperView,paperTimer
+async function readPaper(command){
+ clearTimeout(paperTimer)
+ try{
+  const {reason,view}=await api({action:'paper',command})
+  paperView=view
+  const running=view&&!view.done
+  $('paperState').textContent=reason||view?.done||(running?(view.start?'Proef loopt · alleen simulatie':'Koershistorie verzamelen'):'Demokoersen beschikbaar. Er loopt geen proef.')
+  $('paperStart').disabled=!!reason||!!running
+  $('paperStop').disabled=!running
+  $('paperExport').disabled=!view
+  const box=$('paperStats');box.replaceChildren()
+  if(!view)return
+  el(box,'p','Aanloop '+view.warm+'/289 · '+(view.last?'Laatste koers '+when(view.last)+' UTC':'Nog geen koers')+' · '+view.interruptions+' onderbrekingen · '+(view.missed||0)+' gemiste instappen')
+  if(view.start)el(box,'p','Simulatie · fase '+view.phase+' · saldo $'+fmt(view.cash)+' · open resultaat $'+fmt(view.floating||0)+' · '+view.journal.length+' gesloten trades · einde '+when(view.end)+' UTC')
+  if(Number.isFinite(view.demoEquity))el(box,'p','Laatste MT5-demowaarde $'+fmt(view.demoEquity)+' · apart van het fictieve saldo. Geen gecontroleerde FTMO-uitslag.')
+  if(view.done)el(box,'strong',view.done)
+  if(running)paperTimer=setTimeout(()=>readPaper('read'),10000)
+ }catch(e){$('paperState').textContent=e.message;$('paperStart').disabled=true}
+}
+$('paperStart').onclick=()=>readPaper('start')
+$('paperRead').onclick=()=>readPaper('read')
+$('paperStop').onclick=()=>readPaper('stop')
+$('paperExport').onclick=()=>{
+ if(!paperView)return
+ const uri=URL.createObjectURL(new Blob([JSON.stringify({type:'Koersproef, geen orders of FTMO-bevestiging',...paperView},null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=uri;a.download='Team-van-Wijk-koersproef.json';a.click();setTimeout(()=>URL.revokeObjectURL(uri),5000)
+}
+function msg(s,bad=false){$('status').textContent=s;$('status').className=bad?'bad':''}
+function el(p,tag,s,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=s;p.append(e);return e}
+function run(fn){return async()=>{try{await fn()}catch(e){msg(e.message,true)}}}
+$('to').max=$('from').max=$('to').value=iso(Date.now()-day)
+$('from').value=iso(Date.now()-60*day)
+if(window.TeamTest)$('startRow').remove()
+else $('startMT').onclick=run(async()=>{
+ const button=$('startMT')
+ button.disabled=true;msg('Controleer de MT5-installatie in het Windows-venster.')
+ try{
+  const x=await (await fetch('/backtest-start-mt5',{method:'POST',headers:testHeaders})).json()
+  if(x.error)throw Error(x.error)
+  msg(x.message)
+ }finally{button.disabled=false}
+})
+const ftmoRules={daily:'5',total:'10',resetZone:'Europe/Prague'}
+const getRules=()=>({daily:$('daily').value,total:$('total').value,resetZone:$('resetZone').value})
+let previousStrategy,previousRisk,previousRules,customRules
+function setMode(){
+ const funded=$('funded').checked,ftmo=funded&&$('program').value==='ftmo-2'
+ $('fundedPanel').classList.toggle('enabled',funded)
+ $('fundedSettings').hidden=!funded
+ $('ftmoHelp').hidden=!ftmo; $('doubleLine').hidden=!ftmo
+ $('customHelp').hidden=ftmo
+ $('regularHelp').hidden=funded
+ const strategy=$('strategy'),risk=$('risk')
+ if(funded){
+  if(!strategy.disabled){
+   previousStrategy=strategy.value
+   previousRisk=risk.value
+   previousRules=getRules()
+   customRules=previousRules
+   if(!risk.value||+risk.value>0.9)risk.value='0.25'
+  }
+  strategy.value='-2'
+  if(!$('daily').disabled)customRules=getRules()
+ }else if(strategy.disabled){
+  strategy.value=previousStrategy||'-2'
+  risk.value=previousRisk
+ }
+ const rules=ftmo?ftmoRules:funded?customRules:strategy.disabled?previousRules:null
+ for(const key of Object.keys(ftmoRules)){
+  $(key).disabled=ftmo
+  if(rules)$(key).value=rules[key]
+ }
+ strategy.disabled=funded
+ risk.max=funded?'0.9':'2'
+ for(const key of ['daily','total'])$(key).min=funded?'0.01':'0'
+}
+for(const key of ['funded','program'])$(key).addEventListener('change',setMode)
+let available=[]
+function checkLimit(){
+ const a=available.find(x=>x.id===$('account').value),line=$('barsInfo')
+ if(!a){line.textContent='';return}
+ const first=Date.parse($('from').value),today=Date.parse(iso(Date.now()))
+ const cryptoMarket=['BTC/USD','ETH/USD'].includes($('market').value)
+ let days=0
+ if(first>0&&first<today)for(let t=first-3*day;t<=today;t+=day)if(cryptoMarket||![0,6].includes(new Date(t).getUTCDay()))days++
+ const estimate=days*($('market').value==='XAU/USD'?276:288)
+ const low=a.maxBars&&estimate>a.maxBars
+ line.style.color=low?'#f4c77c':''
+ line.textContent=(a.maxBars?'MT5-grafieklimiet: '+a.maxBars.toLocaleString('nl-NL'):'Limiet onbekend. EA 2.20 kan deze uitlezen.')+(days?' · Geschat vanaf de aanloop tot vandaag: '+estimate.toLocaleString('nl-NL')+' M5-candles.':'')+(low?a.maxBars>=1000000?' Meer dan de grafieklimiet. Kies een latere begindatum.':' Mogelijk te laag. Start de gekozen terminal opnieuw via MT5 starten zodra dat veilig kan. Die knop zet de limiet op 1.000.000.':' De beschikbare brokerhistorie kan korter zijn.')
+}
+for(const k of ['account','market','from','to'])$(k).addEventListener('change',checkLimit)
+function preset(){
+ $('from').value=iso(Date.now()-60*day)
+ $('to').value=iso(Date.now()-day)
+ $('market').value='XAU/USD'
+ $('funded').checked=true
+ $('program').value='ftmo-2'
+ $('doubleTrial').checked=false
+ setMode()
+ $('risk').value='0.25'
+ checkLimit()
+}
+$('gold60').onclick=preset
+$('fixed61').onclick=()=>{
+ preset()
+ $('from').value='2026-01-01'
+ $('to').value='2026-12-13'
+ checkLimit()
+ msg('61 verspreide starts van 1 januari t/m 15 oktober 2026. Controleer je kosten en kies Backtest starten. Het rapport gebruikt $10.000, $0,20 spread, $0,02 slippage per kant en $0,50 per trade. Controleer de puntwaarde bij je broker.')
+}
+$('test61').onclick=()=>{
+ preset()
+ $('from').value=iso(Date.parse($('to').value)-119*day)
+ checkLimit()
+ msg('Periode ingesteld. Controleer je kosten en kies Backtest starten. De voorbeeldtest gebruikt $10.000, $0,20 spread, $0,02 slippage per kant en $0,50 commissie. Punten verschillen per broker.')
+}
+$('year61').onclick=()=>{
+ preset()
+ const end=Date.parse($('to').value)
+ $('from').value=iso(Date.UTC(new Date(end).getUTCFullYear(),0,1))
+ checkLimit()
+ msg(end-Date.parse($('from').value)<119*day?'Dit jaar zijn er nog geen 120 volledige kalenderdagen. Kies Nieuwste 61 starts voor een test over de jaargrens.':'De eerste rij toont 61 gelijkmatig verspreide pogingen. Controleer je handelskosten en kies Backtest starten.')
+}
+async function load(){
+ const x=await api({action:'list'})
+ $('account').replaceChildren(...x.accounts.map(a=>new Option(a.label+' · '+a.currency,a.id)))
+ if(!$('strategy').length){
+ $('market').replaceChildren(...x.markets.map(m=>new Option(m,m)))
+ $('strategy').replaceChildren(new Option('Alle strategieën vergelijken',-2),new Option('Gecombineerd',-1),...x.strategies.map(([i,m])=>new Option(m,i)))
+ preset()
+ }
+ setMode();available=x.accounts;checkLimit();latest=x.last;$('last').hidden=!latest
+ $('go').disabled=!x.accounts.length
+ msg(x.accounts.length?'7 dagen tot 10 jaar · UTC · lange periodes haalt het kantoor in delen op':'Geen recente meting. Meld je in MT5 aan en plaats TeamVanWijk 2.20 op één grafiek. De EA herkent je rekening vanzelf. Kies na 10 seconden Rekeningen vernieuwen.',!x.accounts.length)
+}
+$('refresh').onclick=run(load)
+$('last').onclick=run(()=>poll(latest))
+$('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const o={action:'start',id:$('account').value,market:$('market').value,from:$('from').value,to:$('to').value}
+ for(const k of ['strategy','capital','risk','daily','total','fee','spread','slip'])o[k]=+$(k).value
+ o.funded=$('funded').checked
+ o.resetZone=o.funded?$('resetZone').value:'UTC'
+ if(o.funded){
+  o.strategy=-2
+  o.program=$('program').value
+  if(o.program==='ftmo-2'){
+   o.doubleTrial=$('doubleTrial').checked
+   o.daily=+ftmoRules.daily
+   o.total=+ftmoRules.total
+   o.resetZone=ftmoRules.resetZone
+  }
+  if(o.risk>0.9||o.daily<=0||o.total<=0)throw Error('Kies maximaal 0,90% risico en vul beide verliesgrenzen in.')
+ }
+ $('go').disabled=true
+ try{await poll((await api(o)).id)}finally{$('go').disabled=false}
+})()}
+async function poll(id){
+ job=latest=id;$('results').hidden=true;$('last').hidden=false
+ let x
+ do{x=await api({action:'status',id});if(job!==id)return
+ if(x.status){msg(x.status+' …');await new Promise(r=>setTimeout(r,1600))}
+ }while(x.status)
+ result=x;const c=x.c;msg('Gereed · '+x.warnings.join(' '));$('results').hidden=false
+ $('title').textContent=c.market+' · '+x.symbol+' · '+c.account
+ $('meta').textContent=iso(x.first)+' – '+iso(x.last)+' · validatie vanaf '+iso(x.cut)+' · '+fmt(c.capital)+' '+c.currency+' · risico '+c.risk+'% · limieten '+c.daily+'% / '+c.total+'% · spread '+(c.spread||'MT5')+' · slippage '+c.slip+' · commissie '+c.fee+' · '+x.counts.M5+' M5-candles incl. aanloop · '+x.gaps+' onderbrekingen incl. weekenden'
+ if(c.funded)$('meta').textContent+=c.program==='ftmo-2'?' · FTMO 2-Step · dagwissel om 00.00 uur in Praag':' · eigen regels · dagwissel om 00.00 uur ('+c.resetZone+')'
+ showFundedSummary(x)
+ display('Test');$('results').scrollIntoView()
+}
+const pct=n=>Number.isFinite(n)?fmt(n)+'%':'—'
+function showGoals(item,goals){
+ const date=new Intl.DateTimeFormat('nl-NL',{timeZone:'Europe/Prague',day:'numeric',month:'short',year:'numeric'})
+ for(const target of ['10','5']){
+  const goal=goals?.[target],label=target+'% · '
+  if(goal===null)el(item,'span',label+'niet gehaald','goal')
+  else if(goal?.days>=4&&Number.isFinite(goal.at)){
+   el(item,'span',label+'gehaald op '+date.format(goal.at)+' · '+goal.days+' instapdagen · '+goal.count+' trades','goal reached')
+  }else el(item,'span',label+'niet berekend','goal')
+ }
+}
+function showFundedSummary(x){
+ const box=$('fundedSummary')
+ box.replaceChildren()
+ box.hidden=!x.c.funded
+ if(box.hidden)return
+ if(x.c.program==='ftmo-2'&&x.windows?.length){
+  if(x.pullback){
+   if(x.pullback.review){
+    el(box,'h3','Bescherming tegen koerssprongen')
+    el(box,'p','Voorzichtig verlaagt het geplande risico van 0,80% naar 0,65% en de grens van 7 naar 4 ounces per $10.000. In 2026 daalde het aantal successen van 61 naar 41. Beide varianten blijven experimenteel.')
+    const tb=el(el(box,'div','','scroll'),'table',''),head=el(el(tb,'thead',''),'tr','')
+    for(const v of ['Strategie','Kosten','Beide fases','Losse blokken gehaald','Netto losse blokken','Grootste verliestrade'])el(head,'th',v)
+    const body=el(tb,'tbody','')
+    for(const v of x.pullback.review){
+     const tr=el(body,'tr','')
+     for(const z of [v.name,v.cost,v.pass+' / '+v.n,v.blockPass+' / '+v.blockN,'$'+fmt(v.net),pct(v.loss)])el(tr,'td',z)
+    }
+    el(box,'p','Netto is de som van gesloten trades in losse 60-dagenblokken, met een nieuw saldo per fase. De verliestrade is het maximum over alle startdagen. Hogere kosten verhogen spread en commissie met 50% en slippage met één punt per kant.')
+   }
+   for(const [strategy,tests] of [['Zes momenten',x.pullback.scheduleTests],['Kwartieromkeer',x.pullback.trials]]){
+    if(!tests?.length)continue
+    const t=tests[0]
+    el(box,'h3',strategy+' · '+t.pass+' van '+t.n+' beide fases gehaald ('+pct(t.pass*100/t.n)+')')
+    if(strategy==='Zes momenten'){
+     el(box,'p',t.n<61?'Kies minimaal 120 volledige dagen voor 61 pogingen.':(t.pass===61?'61 van 61 op deze reeks.':'Doel van 61 op 61 niet gehaald.')+' De startdatums zijn gelijkmatig verdeeld over de gekozen periode.')
+     el(box,'p','Alleen simulatie. De regels zijn gekozen op de koersen van 2026. In 2025 lukte het bij slechts 10 van 61 starts. De pogingen overlappen. Dit is geen verwachte slagingskans.','caution')
+     const u=x.pullback.unseen
+     if(u){
+      if(u.overlap)el(box,'p','Let op: deze periode valt (deels) binnen de koersen waarop de regels zijn gekozen ('+iso(u.tunedFrom)+' t/m '+iso(u.frozen-day)+'). Die uitkomst zegt weinig over nieuwe koersen.','caution')
+      el(box,'h3','Na het vastleggen van de regels · vanaf '+iso(u.frozen))
+      const known=u.tests.filter(v=>v.n>0)
+      if(!known.length)el(box,'p','Nog geen volledige poging op nieuwe koersen in deze periode. Elke poging heeft 60 dagen nodig. De eerste kan vanaf '+iso(u.firstComplete)+' worden beoordeeld. Kies een periode die tot na die datum loopt.')
+      else{
+       el(box,'p','Alleen startdagen op of na '+iso(u.frozen)+' met 60 volledige dagen. Deze koersen waren onbekend toen de regels werden gekozen. Dit is de eerlijkste maat in dit rapport. Pogingen overlappen.')
+       const tb=el(el(box,'div','','scroll'),'table',''),head=el(el(tb,'thead',''),'tr','')
+       for(const v of ['Strategie','Kosten','Starts','Fase 1','Beide fases','Limiet geraakt'])el(head,'th',v)
+       const body=el(tb,'tbody','')
+       for(const v of u.tests){const tr=el(body,'tr','');for(const z of [v.name,v.cost,v.n,v.first,v.pass+(v.n?' ('+pct(v.pass*100/v.n)+')':''),v.limits])el(tr,'td',z)}
+      }
+     }
+    }else el(box,'p','Eerdere strategie uit V27.11. De extra wachtdag stelt fase 2 één kalenderdag uit.')
+    const tb=el(el(box,'div','','scroll'),'table',''),head=el(el(tb,'thead',''),'tr','')
+    for(const v of ['Test','Starts','Fase 1','Beide ≤60 d','Geslaagd','Max. gepland','Grootste verliestrade'])el(head,'th',v)
+    const body=el(tb,'tbody','')
+    for(const v of tests){
+     const tr=el(body,'tr','')
+     for(const cell of [v.name,v.n,v.first,v.pass,pct(v.pass*100/v.n),pct(v.risk),pct(v.loss)])el(tr,'td',cell)
+     if(!v.rows.length)continue
+     const log=el(box,'details','')
+     el(log,'summary',v.name+' · bekijk alle '+v.n+' pogingen')
+     const table=el(el(log,'div','','scroll'),'table',''),header=el(el(table,'thead',''),'tr','')
+     for(const col of ['Start','Dag 60','Fase 1 klaar','Fase 2 klaar','Resultaat','Trades'])el(header,'th',col)
+     const bd=el(table,'tbody','')
+     for(const r of v.rows){
+      const row=el(bd,'tr','')
+      for(const field of [iso(r.start),iso(r.start+59*day),r.one?iso(r.one):'—',r.two?iso(r.two):'—',r.two?'Gehaald op dag '+(Math.floor((r.two-r.start)/day)+1):r.limit?'Limiet geraakt':'Tijd op',r.count])el(row,'td',field)
+     }
+    }
+   }
+   el(box,'h3','Vergelijking · beide fases binnen 60 dagen')
+   if(x.pullback.notice)el(box,'p',x.pullback.notice)
+   else{
+    el(box,'p','Alleen simulatie · De bovenste regels gebruiken losse periodes van 60 dagen. De extra wekelijkse starts kunnen overlappen. Dit verandert je EA niet.')
+    const sc=el(box,'div','','scroll'),tb=el(sc,'table',''),head=el(el(tb,'thead',''),'tr','')
+    for(const t of ['Strategie','Start','Risico tot','Pogingen','Fase 1','Beide ≤30 d','Beide ≤60 d','Verliesgrens','Meer dan 5% onder start'])el(head,'th',t)
+    const body=el(tb,'tbody','')
+    for(const {risk,rows,name,step} of x.pullback.sets){
+     const every=step===60?'Elke 60 d':'Wekelijks'
+     const label=name+' · '+pct(risk)+' · '+every
+     const count=f=>rows.filter(f).length
+     const tr=el(body,'tr','')
+     for(const v of [name,every,pct(risk),rows.length,count(r=>r.one),count(r=>r.two&&r.two-r.start<30*day),count(r=>r.two),count(r=>r.limit),count(r=>r.low< -5-1e-8)])el(tr,'td',v)
+     const log=rows.length===1?box:el(box,'details','')
+     if(log!==box)el(log,'summary',label+' · alle pogingen')
+     for(const r of rows){
+      el(log,'p',label+' · '+iso(r.start)+' t/m '+iso(r.start+59*day)+' · '+(r.limit?'Limiet geraakt':r.two?'Beide gehaald op dag '+(Math.floor((r.two-r.start)/day)+1):r.one?'Tijd op in fase 2':'Tijd op in fase 1')+' · '+r.count+' gesloten trades'+(r.one?' · Fase 1 gehaald op '+iso(r.one):'')+(r.two?' · Fase 2 gehaald op '+iso(r.two):'')+(r.limit?'':' · Resultaat laatste fase '+pct(r.net))+' · Laagste stand t.o.v. start '+pct(r.low)+' · Hoogste geplande risico '+pct(r.maxRisk)+' · Grootste gerealiseerde verlies per trade '+pct(r.loss))
+     }
+    }
+    if(x.pullback.sweep){
+     el(box,'h3','Maakt de startdatum verschil?')
+     el(box,'p','Elke dag begint een nieuwe poging van 60 dagen. Deze pogingen overlappen. Bij hogere kosten stijgen de spread en commissie met 50% en de slippage met één punt per kant. Controleer je kosten vooraf.')
+     const table=el(el(box,'div','','scroll'),'table',''),header=el(el(table,'thead',''),'tr','')
+     for(const v of ['Strategie','Startdatums','Fase 1','Beide fases','Laagste stand t.o.v. start','Grootste verliestrade','FTMO-limiet'])el(header,'th',v)
+     const body=el(table,'tbody','')
+     for(const s of x.pullback.sweep){
+      const tr=el(body,'tr','')
+      for(const v of [s.name,s.n,s.first,s.pass,pct(s.low),pct(s.loss),s.limits])el(tr,'td',v)
+     }
+     for(const group of x.pullback.sets.filter(g=>g.step===60))for(const r of group.rows){
+      if(!r.journal?.length)continue
+      const log=el(box,'details','')
+      el(log,'summary','Bekijk '+r.journal.length+' gesloten trades · '+group.name+' · start '+iso(r.start))
+      const tab=el(el(log,'div','','scroll'),'table',''),head=el(el(tab,'thead',''),'tr','')
+      for(const v of ['Fase','Open UTC','Sluit UTC','Richting','Ounces','Instap USD','Risico','Netto USD'])el(head,'th',v)
+      const bd=el(tab,'tbody','')
+      for(const t of r.journal){
+       const tr=el(bd,'tr','')
+       for(const v of [t.phase,when(t.at),when(t.end),t.dir>0?'Koop':'Verkoop',t.size,fmt(t.entry),pct(t.risk),fmt(t.net)])el(tr,'td',v)
+      }
+     }
+    }
+    el(box,'p','Bij 5% verlies vanaf het startbedrag stoppen Zes momenten, Kwartieromkeer en Fasedoel 5% met instappen. De oudere varianten hanteren 7,5%. De daggrens voor nieuwe posities is 3,2%. Een koerssprong kan meer kosten dan gepland. Resultaten zijn geen voorspelling.')
+   }
+   el(box,'h3','Eerdere strategieën')
+  }
+  const gold=x.windows.find(r=>r.details)
+  if(gold?.attempts){
+   el(box,'h3',gold.name+' · '+pct(x.c.doubleTrial?.5:x.c.risk)+' risico per trade')
+   el(box,'p',gold.within60+' van '+gold.attempts+' keer beide fases gehaald in maximaal 60 dagen. Alleen een simulatie.')
+   const log=gold.attempts>1?el(box,'details',''):box
+   if(log!==box)el(log,'summary','Bekijk alle pogingen van 60 dagen')
+   for(const r of gold.details){
+    const item=el(log,'p',iso(r.start)+' t/m '+iso(r.start+59*day)+' · '+r.count+' gesloten trades')
+    el(item,'br','')
+    el(item,'strong',r.limit?'Verliesgrens op '+iso(r.limit):r.two?'Beide fases gehaald op dag '+(1+Math.floor((r.two-r.start)/day)):r.one?'Tijd op in fase 2':'Tijd op in fase 1')
+    el(item,'br','')
+    el(item,'span','Fase 1 '+(r.one?iso(r.one):'niet gehaald')+' · Fase 2 '+(r.two?iso(r.two):r.one?'niet gehaald':'niet gestart')+(r.limit?'':' · Gesloten resultaat laatste fase '+pct(r.net)))
+   }
+   el(box,'p','Datums in UTC. Een nog open trade telt niet mee voor het winstdoel. Goud 60 staat los van de selectie voor signalen.')
+  }
+  el(box,'h3','Beide FTMO-fases binnen 30 of 60 dagen')
+  el(box,'p','Risico in deze tijdstest · '+pct(x.c.doubleTrial?.5:x.c.risk)+' per trade. Alleen een simulatie.')
+  const rows=x.windows.slice().sort((a,b)=>b.within60-a.within60||b.within30-a.within30||a.breaches-b.breaches||b.first-a.first)
+  const n=rows[0].attempts
+  if(!n)el(box,'p','Kies ten minste 60 volledige dagen om het tijdsdoel te toetsen. Een langere periode geeft meer startmomenten.','caution')
+  else {
+   const best=rows[0]
+   el(box,'p',best.within60?best.name+' haalde beide doelen in '+best.within60+' van '+n+' pogingen binnen 60 dagen.':'Geen enkele strategie haalde beide doelen binnen 60 dagen bij de '+n+' startmomenten per strategie.','caution')
+   const sc=el(box,'div','','scroll'),tb=el(sc,'table',''),head=el(el(tb,'thead',''),'tr','')
+   for(const col of ['Strategie','Startmomenten','Fase 1 gehaald','Beide ≤30 d','Beide ≤60 d','Verliesgrens','Tijd op','Snelste'])el(head,'th',col)
+   const bd=el(tb,'tbody','')
+   for(const r of rows){
+    const tr=el(bd,'tr','')
+    for(const v of [r.name,n,r.first,r.within30,r.within60,r.breaches,n-r.within60-r.breaches,r.fastest?r.fastest+' d':'—'])el(tr,'td',v)
+   }
+   el(box,'p','Elke week start een aparte poging van 60 kalenderdagen. Na 10% winst en minimaal vier instapdagen begint fase 2 op zijn vroegst de volgende handelsdag met een nieuw saldo. Dan is 5% nodig op minstens vier instapdagen. Een verliesgrens stopt de poging. De 30 dagen tellen ook mee bij 60 dagen.')
+   el(box,'p','De pogingen overlappen en gebruiken de hele periode met normale kosten. Ze voorspellen geen slagingskans. Wachttijd bij FTMO en controle van documenten zijn niet meegerekend. De selectie hieronder meet rendement en terugval, los van dit tijdsdoel.')
+  }
+ }
+ if(x.c.program==='ftmo-2')el(box,'h3','Selectie op rendement en terugval · '+pct(x.c.risk)+' risico')
+ const pick=x.fundedPick
+ box.className=pick?.ok?'':'review'
+ el(box,'small',pick?.ok?'KANDIDAAT VOOR SIGNALEN':'GEEN KEUZE VOOR SIGNALEN')
+ el(box,'h3',pick?.name||'Geen strategie geselecteerd')
+ if(pick?.reason)el(box,'p',pick.reason)
+ if(!pick){el(box,'p','Geen beoordeling ontvangen. Controleer of het kantoor is bijgewerkt.');return}
+ if(Number.isFinite(pick.score))el(box,'p','Score uit de eerste 70% · '+fmt(pick.score)+' keer de grootste terugval')
+ const checks=el(box,'div','','checks')
+ for(const [label,r] of [['Test · 70%',pick.training],['Validatie · 30%',pick.validation],['Hogere kosten · 30%',pick.stress]]){
+  if(!r)continue
+  const item=el(checks,'div','')
+  el(item,'b',label)
+  el(item,'strong',pct(r.ret),r.ret>0?'good':'bad')
+  el(item,'span',r.count+' trades op '+r.days+(r.days===1?' dag':' dagen'))
+  el(item,'span','Terugval '+pct(r.dd)+' · dagverlies '+pct(r.worst))
+  if(r.breach)el(item,'span','Limiet geraakt · '+r.breach,'bad')
+  if(x.c.program==='ftmo-2')showGoals(item,r.goals)
+ }
+ if(!checks.childElementCount)checks.remove()
+ else if(x.c.program==='ftmo-2'){
+  el(box,'p','FTMO 2-Step · Het doel van de Challenge is 10% en dat van de Verification 5%. Voor elk doel tellen minstens vier verschillende dagen waarop een trade opent. Een eerder geraakte verliesgrens sluit het doel uit.')
+  el(box,'p','In de drie rendementskolommen meten we beide doelen los vanaf hetzelfde beginbedrag. De fasen volgen elkaar in deze test dus niet op. De datums zijn in Praagse tijd. De doelen tellen niet mee voor de rangschikking. Op de funded rekening geldt geen winstdoel.')
+ }
+ if(pick.notes?.length){
+  const list=el(box,'ul','','hint')
+  for(const note of pick.notes)el(list,'li',note)
+ }
+ if(pick.ok)el(box,'p','Ga op dezelfde pc naar Overzicht → Live → Testkeuze overnemen. Je neemt de strategie over voor signalen. Er start geen handel.','next')
+ el(box,'p','Deze simulatie toetst vaste verliesgrenzen. Controleer de regels van je propfirm zelf. Een positieve test voorspelt geen winst.','hint')
+}
+function display(p){
+ const test=p==='Test',funded=result.c.funded
+ phase=p;$('test').className=test?'on':'';$('validation').className=test?'':'on'
+ const rows=result.rows.filter(x=>x.phase===p)
+ const columns=$('columns')
+ columns.replaceChildren()
+ const labels=['Strategie',...(funded&&test?['Score']:[]),'Trades',...(funded?['Dagen']:[]),'Gewonnen','Resultaat','Rendement','Terugval',...(funded?['Dagverlies','Onder start']:[]),'Limiet geraakt']
+ for(const name of labels)el(columns,'th',name).scope='col'
+ if(funded){
+  // The validation period never reorders or replaces the training candidate.
+  const order=result.rows.filter(r=>r.phase==='Test').sort((a,b)=>{
+   if(a.score==null&&b.score==null)return 0
+   return (b.score??-Infinity)-(a.score??-Infinity)||a.worst-b.worst||a.dd-b.dd||a.id.localeCompare(b.id)
+  })
+  const ranks=new Map(order.map((r,i)=>[r.name,i]))
+  rows.sort((a,b)=>ranks.get(a.name)-ranks.get(b.name))
+  $('ranking').textContent=test?'Score = rendement gedeeld door de grootste terugval. De toelichting per strategie staat onder de naam.':'De volgorde blijft gelijk aan de eerste test. Alleen de eerder gekozen kandidaat kan door naar signalen.'
+ }else{
+  rows.sort((a,b)=>Number(!!b.count)-Number(!!a.count)||b.ret-a.ret)
+  const ranked=rows.filter(x=>x.count&&x.name!=='Gecombineerd')
+  $('ranking').textContent=ranked.length>1?'Hoogste rendement van de losse strategieën · '+ranked[0].name+' · Laagste · '+ranked.at(-1).name:'Alleen reeksen met trades krijgen een winstpercentage.'
+ }
+ $('rows').replaceChildren()
+ for(const r of rows){
+  const tr=el($('rows'),'tr','');tr.dataset.run=r.id
+  const label=el(tr,'td','')
+  el(label,'button',r.name);tr.onclick=()=>detail(r)
+  if(funded&&r.grade)el(label,'span',r.grade,'grade hint')
+  if(funded&&test)el(tr,'td',Number.isFinite(r.score)?fmt(r.score):'—')
+  el(tr,'td',r.count)
+  if(funded)el(tr,'td',r.tradingDays??'—')
+  el(tr,'td',pct(r.win))
+  el(tr,'td',fmt(r.balance-result.c.capital))
+  el(tr,'td',pct(r.ret),r.ret>0?'good':r.ret<0?'bad':'')
+  el(tr,'td',pct(r.dd))
+  if(funded){
+   el(tr,'td',pct(r.worst))
+   el(tr,'td',pct(r.startLoss))
+  }
+  el(tr,'td',r.breach||'Geen',r.breach?'bad':'')
+ }
+ const candidate=funded&&result.fundedPick?.name
+ detail(rows.find(r=>r.name===candidate)||rows[0])
+}
+function detail(r){
+ selected=r.id;document.querySelectorAll('tr[data-run]').forEach(t=>t.classList.toggle('active',t.dataset.run===r.id))
+ const d=$('detail');d.replaceChildren();el(d,'h2',r.name+' · '+phase)
+ const g=el(d,'div','','grid')
+ for(const [label,v] of [['Eindsaldo',fmt(r.balance)],['Max. drawdown',fmt(r.dd)+'%'],['Grootste dagverlies',fmt(r.worst)+'%'],['Langste verliesreeks',r.losses]]){const box=el(g,'div',label,'hint');el(box,'b',v,'metric')}
+ if(result.c.funded)el(d,'p','Grootste daling onder het startbedrag · '+pct(r.startLoss)+' · '+r.tradingDays+' handelsdagen. Dagverlies en daling onder de start staan in procenten van het startkapitaal.')
+ el(d,'p','Saldo per gesloten trade · '+result.c.currency)
+ const cv=el(d,'canvas','');cv.width=1000;cv.height=300
+ const ctx=cv.getContext('2d'),a=r.curve,min=Math.min(...a),max=Math.max(...a),y=n=>270-240*(n-min)/(max-min||1)
+ ctx.strokeStyle='#344250';ctx.fillStyle='#a6b5c5';ctx.font='20px system-ui'
+ for(let j=0;j<=(max===min?0:3);j++){const n=min+j*(max-min)/3;ctx.beginPath();ctx.moveTo(170,y(n));ctx.lineTo(990,y(n));ctx.stroke();ctx.fillText(fmt(n),0,y(n)+6)}
+ ctx.beginPath();ctx.lineWidth=4;ctx.strokeStyle=r.ret<0?'#ff9e96':'#65e5ac';a.forEach((v,i)=>ctx.lineTo(170+820*i/(a.length-1||1),y(v)));ctx.stroke()
+ el(d,'h2','Netto per sluitmaand');el(d,'p',Object.entries(r.months).map(([m,n])=>m+'  '+fmt(n)).join('   ·   ')||'Geen gesloten trades')
+ el(d,'h2','Transacties · UTC');const list=el(d,'div','')
+ const more=el(d,'button','Meer laden');let start=0
+ more.onclick=run(async()=>{more.disabled=true
+ try{const x=await api({action:'detail',id:job,run:r.id,start})
+ if(!list.isConnected)return
+ for(const [idx,t] of x.trades.entries()){const num=start+idx;const item=el(list,'details','');el(item,'summary',when(t.at)+' · '+t.side+' · '+t.why+' · '+fmt(t.net));el(item,'p',t.strategy+' · '+t.reason+' Instap '+px(t.entry)+' · SL '+px(t.stop)+' · TP '+px(t.target)+' · Uit '+px(t.exit)+' op '+when(t.end))
+ item.ontoggle=run(async()=>{
+ if(!item.open||item.querySelector('canvas'))return
+ const {line}=await api({action:'chart',id:job,run:r.id,trade:num})
+ if(!item.isConnected||item.querySelector('canvas'))return
+ const canvas=el(item,'canvas','');canvas.width=900;canvas.height=300
+ const pen=canvas.getContext('2d'),lo=Math.min(...line,t.stop,t.target),hi=Math.max(...line,t.stop,t.target),yp=v=>265-(v-lo)*230/(hi-lo)
+ pen.font='22px system-ui'
+ for(const [v,label,col] of [[t.stop,'SL','#ff9e96'],[t.target,'TP','#65e5ac'],[t.entry,'In','#b6cadd']]){
+ pen.strokeStyle=pen.fillStyle=col;pen.beginPath();pen.moveTo(194,yp(v));pen.lineTo(890,yp(v));pen.stroke();pen.fillText(label+' '+px(v),2,yp(v)+7)}
+ pen.strokeStyle='#f4c77c';pen.lineWidth=4;pen.beginPath()
+ line.forEach((v,i)=>pen.lineTo(194+696*i/(line.length-1),yp(v)));pen.stroke()
+ el(item,'p','Instap, tussentijdse M5-slotkoersen en uitstap. Geen tickgegevens.','hint')
+ })
+ }
+ start+=x.trades.length;more.hidden=start>=r.count}finally{more.disabled=false}})
+ if(r.count)more.click();else{more.hidden=true;el(d,'p','Geen uitvoerbare signalen in deze periode.')}
+}
+$('test').onclick=()=>display('Test');$('validation').onclick=()=>display('Validatie');run(load)()
+</script></html>

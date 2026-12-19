@@ -1,0 +1,6 @@
+node_modules/
+.expo/
+dist/
+*.p8
+*.jks
+*service-account*.json

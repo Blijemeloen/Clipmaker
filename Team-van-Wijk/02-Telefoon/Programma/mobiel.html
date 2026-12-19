@@ -1,0 +1,57 @@
+<!doctype html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1016"><title>Team van Wijk</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:620px;background:#0a1016;color:#edf4fc;font:15px system-ui;font-variant-numeric:tabular-nums;padding:24px 16px}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-weight:750;font-size:19px}small,footer,#status{color:#a1b3c4;font-size:13px}#status{margin:16px 0}article{padding:17px;border-radius:17px;border:1px solid #263541;background:#111b24;margin-bottom:12px}
+h1{font-size:clamp(26px,8vw,40px);margin:3px 0 16px;letter-spacing:-1px}h2{font-size:18px;margin:0}b{display:block;margin:4px 0}em{font:600 11px system-ui;color:#79e6c6;background:#153630;padding:6px 9px;border-radius:8px}.up{color:#61e5b3}.down{color:#ff8494}nav{margin:20px 0 14px}button{background:#172430;color:#b8c5d0;border:0;border-radius:11px;padding:13px 3px;flex:1;font:600 14px system-ui}button.on{background:#6be4ba;color:#09221c}aside{display:grid;grid-template-columns:1fr 1fr;gap:13px;border-top:1px solid #273744;margin-top:14px;padding-top:14px}svg{width:100%;margin-top:12px}footer{text-align:center;margin:25px 0}section>div:last-child{text-align:right}
+</style>
+<header>Team van Wijk <em>Alleen kijken</em></header><div id="status">Verbinding maken…</div>
+<main hidden><div id="summary"></div><nav><button class="on">Open</button><button>Gesloten</button></nav><div id="list"></div></main>
+<footer>MT5 via thuisnetwerk · elke seconde bijgewerkt</footer>
+<script>
+const $=s=>document.querySelector(s),buttons=document.querySelectorAll('button')
+let token=location.hash.slice(1),past=false,data
+try{if(token)localStorage.setItem('tvw',token);else token=localStorage.getItem('tvw')}catch{}
+history.replaceState(null,'','/')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const num=n=>n.toLocaleString('nl-NL',{maximumFractionDigits:8})
+const color=n=>n>0?'up':n<0?'down':''
+const time=t=>new Date(t).toLocaleTimeString('nl-NL')
+function chart(b){
+ if(b.length<2)return ''
+ const low=Math.min(...b.map(x=>x.l)),high=Math.max(...b.map(x=>x.h)),y=n=>92-86*(n-low)/(high-low||1),w=300/b.length
+ return '<svg viewBox="0 0 300 100" aria-label="Koersgrafiek M15">'+b.map(({o,h,l,c},i)=>{
+ const x=(i+.5)*w,k=c>=o?'#61e5b3':'#ff8494'
+ return '<path stroke="'+k+'" d="M'+x+' '+y(h)+'V'+y(l)+'"/><rect fill="'+k+'" x="'+(x-w*.32)+'" y="'+y(Math.max(o,c))+'" width="'+w*.64+'" height="'+Math.max(1,Math.abs(y(o)-y(c)))+'"/>'
+ }).join('')+'</svg><small>M15 · '+time(b[0].t)+' – '+time(b.at(-1).t)+' · '+num(low)+' tot '+num(high)+'</small>'
+}
+function draw(){
+ const {balance,equity,positions,closed,currency}=data,diff=positions.reduce((s,p)=>s+p.pnl,0)
+ const money=(n,sign=false)=>n.toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:sign?'exceptZero':'auto',...(/^[A-Z]{3}$/.test(currency)?{style:'currency',currency}:{})})+(/^[A-Z]{3}$/.test(currency)?'':' '+esc(currency))
+ const amount=n=>'<b class="'+color(n)+'">'+money(n,true)+'</b>'
+ const cell=(label,v)=>'<div><small>'+label+'</small><b>'+v+'</b></div>'
+ $('#summary').innerHTML='<article><small>Vermogen</small><h1 class="'+color(equity-balance)+'">'+money(equity)+'</h1><section>'+cell('Saldo',money(balance))+'<div><small>Open resultaat</small>'+amount(diff)+'</div></section></article>'
+ buttons[0].textContent='Open · '+positions.length;buttons[1].textContent='Gesloten · '+closed.length
+ $('#list').innerHTML=(past?closed:positions).map(p=>{
+ const level=(key,label)=>cell(label,p[key]?num(p[key])+(p[key+'Money']!=null?'<br><small>'+money(p[key+'Money'],true)+'</small>':''):'—')
+ return '<article><section><h2>'+esc(p.market)+' <small>'+esc(p.side)+'</small></h2>'+amount(p.pnl)+'</section>'+(past?'<small>'+new Date(p.closed).toLocaleString('nl-NL')+'</small>':'<small>'+num(p.volume)+' lot</small>'+chart(p.bars)+'<aside>'+cell('Instap',num(p.entry))+cell('Koers',num(p.price))+level('sl','Stop-loss · schatting')+level('tp','Take-profit · schatting')+'</aside>')+'</article>'
+ }).join('')||'<article>Geen '+(past?'gesloten':'open')+' trades ontvangen.</article>'
+}
+buttons.forEach((b,i)=>b.onclick=()=>{past=!!i;buttons.forEach(x=>x.classList.toggle('on',x===b));draw()})
+let busy=false
+function offline(msg){$('main').hidden=true;$('#status').textContent=msg}
+async function tick(){
+ if(busy||document.hidden)return
+ if(!token)return offline('Scan de QR-code op je pc.')
+ busy=true
+ try{
+ const r=await fetch('/stand',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(3000)})
+ if(r.status===403)return offline('Toegang verlopen. Scan de nieuwe QR-code op je pc.')
+ if(!r.ok)throw Error()
+ data=await r.json()
+ if(!data.live)return offline('Geen actuele MT5-meting. Controleer MT5 en de EA op je pc.')
+ draw();$('main').hidden=false;$('#status').textContent='● Verbonden · '+(data.mode==='demo'?'Demo':data.mode==='live'?'Live-rekening':'MT5')+' · '+time(data.at)
+ }catch{offline('Geen verbinding. Controleer je wifi en beide starters op de pc.')}
+ finally{busy=false}
+}
+document.onvisibilitychange=()=>{offline('Verbinding controleren…');tick()};tick();setInterval(tick,1000)
+</script></html>

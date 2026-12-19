@@ -1,0 +1,41 @@
+﻿TEAM VAN WIJK V27   |   02 Telefoon   |   Android 0.4
+
+Op de computer
+1. Start eerst START.cmd in 01-Computer en gebruik TeamVanWijk 2.16 in MT5.
+   Er is geen tweede MQ5. De monitor kan meerdere rekeningen volgen via aparte
+   MT5-installaties met dezelfde Windows-gebruiker. Extra rekeningen uitsluitend
+   met AlleenMeekijken = true. Gebruik voor elke rekening een herkenbaar label.
+2. Dubbelklik op START-TELEFOON.cmd uit deze map op de pc. Laat het venster
+   open. De twee mappen hebben eigen startknoppen. Voor alleen het kantoor
+   en backtesten op de pc kun je map 02 overslaan.
+3. Bestaande Tailscale-verbinding en sleutel blijven bij hetzelfde Windows-profiel
+   bruikbaar. De sleutel is privé. Deel geen screenshots waarop die zichtbaar is.
+
+Op de telefoon
+4. Open Team-van-Wijk-0.4.apk vanuit deze map op Android of download de APK
+   vanuit de chat. Kies Bijwerken zonder de oude app te verwijderen.
+   Houd Android System WebView actueel. Controleer Tailscale en Beheer >
+   Meldingen starten. Kies Backtesten. Kies dezelfde rekening als op de pc.
+   De simulatie draait op de pc. Open Laatste test om de uitslag terug te zien.
+   Alle apparaten met de monitorsleutel kunnen dezelfde laatste simulatie zien
+   en een nieuwe starten. Geef die sleutel alleen aan eigen apparaten.
+5. De knop Order voorstellen op pc staat los van Backtesten. Een voorstel
+   moet binnen vijf minuten in het kantoor onder Mobiel worden gecontroleerd
+   en bevestigd. De Android-app kan geen order rechtstreeks uitvoeren.
+
+Eerste installatie zonder bestaande verbinding
+Installeer Tailscale op Windows en Android. Verbind beide met je eigen
+privénetwerk. Gebruik op een pc zonder eerdere Serve-instelling in PowerShell:
+tailscale serve --bg http://127.0.0.1:18769
+Volg zo nodig de instructies voor HTTPS. Kies Koppelen in de app, vul het
+https://...ts.net-adres en de sleutel uit het telefoonvenster in. Houd
+poort 18764 lokaal. Geen Tailscale Funnel of port forwarding.
+Toegang intrekken: stop de monitor, open PowerShell in 02-Telefoon en gebruik
+node .\Programma\monitor.cjs --reset
+Koppel vervolgens je eigen toestel opnieuw. De oude sleutel werkt dan niet meer.
+
+Zonder actieve pc, MT5, monitor en Tailscale zijn er geen nieuwe metingen.
+Android kan meldingen vertragen. De eerste controle neemt eerdere deals als
+startpunt. Alleen EA-uitvoeringen met het ingestelde Magic-nummer tellen.
+De oude lokale QR-weergave is optioneel via node .\Programma\telefoon.cjs
+en staat los van de Android-app. Deze start niet automatisch.

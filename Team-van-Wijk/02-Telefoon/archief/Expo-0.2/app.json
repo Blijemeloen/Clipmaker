@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Team van Wijk",
+    "slug": "team-van-wijk",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "nl.teamvanwijk.monitor"
+    },
+    "android": {
+      "package": "nl.teamvanwijk.monitor"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "icon": "./icon.png"
+  }
+}
