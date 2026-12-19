@@ -1,3 +1,9 @@
+# Ronde 2888 · gevoeligheid voor één handelsdag
+
+De stijging van 17 naar 29 geslaagde starts in 2025 bij variant Onder komt volledig door 15 september. In 2023 en 2026 daalt het aantal successen. VierLos blijft de vergelijkingsbasis. De volgende controle beoordeelt unieke handelsdagen en niet-overlappende periodes.
+
+[Resultaten en testcode](03-Onderzoek/lab2888/) · [Effect per dag](03-Onderzoek/lab2888/dagen.csv)
+
 # Ronde 2887 · VierLos op MT5 M5
 
 De nieuwe vijfminutenexport geeft 116 geslaagde starts op 217 volledig beoordeelbare pogingen, tegen 130 op de oude reeks voor dezelfde starts. Er zijn 27 onvolledige pogingen. Onderzoek vooral het verschil in 2025. De EA blijft ongewijzigd.
