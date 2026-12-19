@@ -1,28 +1,18 @@
-# Team van Wijk · tussenstand
+# Team van Wijk · fase 2 in onderzoek
 
-## Fase 2 in onderzoek · ronde 2882
+## Rondes 2883 en 2884
 
-MeeBLos is een concept. Bij een grote beweging in vijf minuten wacht de strategie in fase 2 onder bepaalde voorwaarden vijf minuten extra. Deze variant is nog niet bevestigd op een demoaccount en staat niet aan in de EA.
+VierLos maakt de positie kleiner als het doel van fase 2 dichtbij is. Het is een proef. De EA blijft ongewijzigd.
 
-[Ontwerp](03-Onderzoek/lab2882/ontwerp.txt) · [Testcode](03-Onderzoek/lab2882/run.cjs) · [Alle varianten](03-Onderzoek/Goud-vertraging-2882.csv) · [Logboek](03-Onderzoek/Team-van-Wijk-onderzoek.md)
+| Jaar | Fase 1 gehaald | Beide met MeeBLos | Beide met VierLos | Doel |
+|---|---:|---:|---:|---:|
+| 2023 | 32 | 25 | 25 | 55 |
+| 2024 | 46 | 44 | 44 | 55 |
+| 2025 | 38 | 33 | 33 | 55 |
+| 2026 | 55 | 51 | 52 | 55 |
 
-### Hoofdtest bij hogere kosten, zonder extra uitvoeringsvertraging
+Per jaar 61 starts bij hogere kosten, samen maximaal 90 kalenderdagen. Gepland risico maximaal 0,80%. Van 171 starts die fase 1 halen komen er 154 door fase 2. Het enige extra succes zit in 2026. Bij vijf minuten extra vertraging halen beide varianten 125 van 244 starts. Dezelfde historische prijzen en overlappende periodes beperken de bewijskracht. Geen demobevestiging.
 
-| Startjaar | Fase 1 gehaald | Beide fasen binnen 90 dagen | Doel voor beide |
-|---|---:|---:|---:|
-| 2023 | 32/61 | 25/61 | 55/61 |
-| 2024 | 46/61 | 44/61 | 55/61 |
-| 2025 | 38/61 | 33/61 | 55/61 |
-| 2026 | 55/61 | 51/61 | 55/61 |
+[Logboek en instructies](03-Onderzoek/Team-van-Wijk-onderzoek.md) · [Instap en winstdoel](03-Onderzoek/lab2883/) · [Risico bij doel](03-Onderzoek/lab2884/) · [Resultaten](03-Onderzoek/lab2884/resultaat.csv)
 
-MeeBLos haalt beide fasen bij 153 van 244 starts. De referentie haalt 148. Geen jaar haalt het doel. Vooral in 2023 vallen veel starts al in fase 1 af. De periodes overlappen en de prijzen zijn eerder gebruikt. De uitkomsten zijn geen voorspelling van de slagingskans.
-
-### Nog te testen
-
-- Blijft het voordeel bestaan als de grens voor een grote beweging iets verschuift?
-- Wat gebeurt er bij dagelijkse starts en bij een gemiste order in fase 2?
-- Blijft er voordeel over als de uitvoering bij snelle prijsbewegingen duurder wordt?
-
-### Tussenversies bewaren
-
-Bewaar per stap code, ontwerp, tests en uitkomsten, ook bij afgebroken of mislukte proeven. Werk deze pagina bij. Houd concepten apart van de EA. Publiceer geen sleutels, accountgegevens, lokale instellingen of ruwe prijsbestanden.
+Volgende stap is uitzoeken waarom 17 starts na fase 1 alsnog mislukken. Voor 2023 kan fase 2 alleen het doel nooit halen zolang slechts 32 starts door fase 1 komen.
